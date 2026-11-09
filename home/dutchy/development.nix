@@ -2,10 +2,7 @@
 
 {
   home.packages = with pkgs; [
-    (dotnetCorePackages.combinePackages [
-      dotnet-sdk_10
-      dotnet-sdk_11
-    ])
+    (import ../../lib/dotnet-sdk.nix { inherit pkgs; })
     jdk25
     nodejs
     bun

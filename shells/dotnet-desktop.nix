@@ -1,7 +1,7 @@
 { pkgs }:
 
 let
-  dotnetSdk = pkgs.dotnet-sdk_10;
+  dotnetSdk = import ../lib/dotnet-sdk.nix { inherit pkgs; };
 in
 pkgs.mkShell {
   packages = [ dotnetSdk ];
