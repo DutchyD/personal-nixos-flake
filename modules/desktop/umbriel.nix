@@ -1,5 +1,6 @@
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -7,7 +8,14 @@
 
 {
   config = lib.mkIf (config.custom.desktop == "umbriel") {
-    programs.umbriel.enable = true;
+    programs.umbriel = {
+      enable = true;
+      # Upstream tests call dbus-run-session without --config-file, which fails in the Nix sandbox.
+      portalPackage = options.programs.umbriel.portalPackage.default.overrideAttrs (old: {
+        doCheck = false;
+        mesonFlags = (old.mesonFlags or [ ]) ++ [ (lib.mesonBool "tests" false) ];
+      });
+    };
 
     programs.noctalia = {
       enable = true;
