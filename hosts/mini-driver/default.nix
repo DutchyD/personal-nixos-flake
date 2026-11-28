@@ -6,6 +6,7 @@
     docker.enable = true;
     gaming.enable = true;
     nixLd.enable = true;
+    ollama.enable = true;
   };
 
   specialisation.umbriel.configuration.custom.desktop = "umbriel";
