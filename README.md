@@ -51,7 +51,7 @@ Other options:
 
 The default boot entry runs KDE Plasma 6 behind SDDM. A specialisation drops Plasma by selecting another desktop. Desktop applications in Home Manager follow the same choice.
 
-mini-driver has an `umbriel` specialisation that runs the [Umbriel](https://github.com/noctalia-dev/umbriel) Wayland compositor behind Noctalia Greeter on greetd. Pick it in the boot menu.
+mini-driver has an `umbriel` specialisation that runs the [Umbriel](https://github.com/noctalia-dev/umbriel) Wayland compositor behind Noctalia Greeter on greetd, with the Noctalia shell and the [Luciole](https://github.com/noctalia-dev/luciole) file manager. Pick it in the boot menu.
 
 To add a console-only boot entry to a host, set `custom.desktop` to `"none"` inside `specialisation.<name>.configuration` in that host's `default.nix`. Never set `custom.desktop` outside a specialisation. Doing so conflicts with any specialisation that sets it.
 

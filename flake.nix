@@ -16,6 +16,12 @@
       url = "github:noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Temporary: .NET SDK 11.0.101 until nixos-unstable has it; then remove it with dotnetOverlay and its uses.
+    nixpkgs-dotnet.url = "github:NixOS/nixpkgs/e734e28f08cbd1b3b67811d85a177d3cb1d60146";
   };
 
   outputs =
@@ -24,17 +30,27 @@
       home-manager,
       plasma-manager,
       umbriel,
+      luciole,
+      nixpkgs-dotnet,
       ...
     }:
     let
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+      dotnetOverlay = final: prev: {
+        dotnet-sdk_11-servicing = nixpkgs-dotnet.legacyPackages.${system}.dotnetCorePackages.sdk_11_0-bin;
+      };
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [ dotnetOverlay ];
+      };
       nixosConfigurations = import ./lib {
         inherit
           nixpkgs
           home-manager
           plasma-manager
           umbriel
+          luciole
+          dotnetOverlay
           ;
       };
     in

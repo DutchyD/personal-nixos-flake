@@ -24,6 +24,13 @@
 
     services.displayManager.noctalia-greeter.enable = true;
 
+    programs.luciole.enable = true;
+
+    # Luciole needs GVfs for Trash and remote folders.
+    services.gvfs.enable = true;
+
+    xdg.portal.extraPortals = [ config.programs.luciole.package ];
+
     # The kde platform theme reads the noctalia color scheme Noctalia writes to kdeglobals.
     qt = {
       enable = true;
@@ -35,6 +42,7 @@
       pkgs.kitty
       pkgs.kdePackages.kwallet
       pkgs.kdePackages.dolphin
+      pkgs.flameshot
       pkgs.kdePackages.kio-extras
       pkgs.kdePackages.ffmpegthumbs
       pkgs.kdePackages.kdegraphics-thumbnailers
@@ -44,7 +52,7 @@
     environment.etc."xdg/menus/applications.menu".source =
       "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
 
-    xdg.mime.defaultApplications."inode/directory" = "org.kde.dolphin.desktop";
+    xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
 
     services.dbus.packages = [ pkgs.kdePackages.kwallet ];
 

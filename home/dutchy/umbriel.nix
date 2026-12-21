@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   osConfig,
   ...
 }:
@@ -13,6 +14,8 @@ in
   config = lib.mkIf (osConfig.custom.desktop == "umbriel") {
     programs.umbriel.enable = true;
     programs.noctalia.enable = true;
+
+    home.packages = [ pkgs.nordic ];
 
     xdg.configFile = {
       "umbriel/config.toml".source = link "umbriel.toml";

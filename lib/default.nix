@@ -3,6 +3,8 @@
   home-manager,
   plasma-manager,
   umbriel,
+  luciole,
+  dotnetOverlay,
 }:
 
 let
@@ -31,10 +33,14 @@ let
     hostName:
     lib.nixosSystem {
       modules = [
-        { networking.hostName = hostName; }
+        {
+          networking.hostName = hostName;
+          nixpkgs.overlays = [ dotnetOverlay ];
+        }
         ../hosts/${hostName}
         ../modules
         umbriel.nixosModules.default
+        luciole.nixosModules.default
         home-manager.nixosModules.home-manager
         homeManagerWiring
       ];

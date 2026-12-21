@@ -5,6 +5,6 @@ pkgs.dotnetCorePackages.combinePackages (
   with pkgs;
   [
     dotnet-sdk_10
-    dotnet-sdk_11
+    dotnet-sdk_11-servicing
   ]
 )
