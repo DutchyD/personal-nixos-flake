@@ -4,7 +4,6 @@
   custom = {
     development.enable = true;
     docker.enable = true;
-    gaming.enable = true;
     nixLd.enable = true;
   };
 

@@ -9,9 +9,9 @@ NixOS and Home Manager configurations for several machines, built from one flake
 | `flake.nix` | Inputs, and the outputs: hosts, formatter and checks |
 | `lib/` | Host discovery and flake checks |
 | `shells/` | Shared development shells, loaded per project with direnv |
-| `hosts/<name>/` | One folder per machine: hardware, feature toggles, specialisations. The folder name is the host name |
+| `hosts/<name>/` | One folder per machine: hardware, feature toggles and machine-specific settings. The folder name is the host name |
 | `modules/base/` | Settings every machine gets: boot, file systems, snapshots, nix, networking, locale, packages, user |
-| `modules/desktop/` | Desktop selection via `custom.desktop` |
+| `modules/desktop/` | Desktop selection via `custom.desktop`, and the specialisations every host gets |
 | `modules/features/` | Opt-in features toggled per host |
 | `home/<user>/` | Home Manager configuration for the primary user, including git and Plasma settings |
 
@@ -38,20 +38,20 @@ Each host enables what it needs in its `default.nix` under `custom`:
 | `custom.development.enable` | direnv with nix-direnv, for loading the shared development shells |
 | `custom.docker.enable` | Docker daemon, `docker` group for the primary user, and firewall trust for the Docker bridges |
 | `custom.gaming.enable` | Steam with Proton-GE, GameMode, gamescope and game launchers, on boot entries with a desktop |
-| `custom.nixLd.enable` | nix-ld with its default libraries, for binaries not built by Nix |
+| `custom.nixLd.enable` | nix-ld for binaries not built by Nix, with its default libraries plus those the browsers Playwright downloads need |
 
 Other options:
 
 | Option | Default |
 |---|---|
 | `custom.user.name` | `dutchy` |
-| `custom.flakePath` | `Projects/personal-nixos-flake` in the primary user's home |
+| `custom.flakePath` | `Projects/GitHub.com/DutchyD/personal-nixos-flake` in the primary user's home |
 
 ## Desktop and specialisations
 
-The default boot entry runs KDE Plasma 6 behind SDDM. A specialisation drops Plasma by selecting another desktop. Desktop applications in Home Manager follow the same choice.
+Every host boots [Umbriel](https://github.com/noctalia-dev/umbriel) by default: the Umbriel Wayland compositor behind Noctalia Greeter on greetd, with the Noctalia shell and the [Luciole](https://github.com/noctalia-dev/luciole) file manager. Every host also has a `plasma` specialisation that runs KDE Plasma 6 behind SDDM instead. Pick it in the boot menu. Desktop applications in Home Manager follow the same choice.
 
-mini-driver has an `umbriel` specialisation that runs the [Umbriel](https://github.com/noctalia-dev/umbriel) Wayland compositor behind Noctalia Greeter on greetd, with the Noctalia shell and the [Luciole](https://github.com/noctalia-dev/luciole) file manager. Pick it in the boot menu.
+The specialisations shared by all hosts are declared in `modules/desktop/default.nix`. Host folders only hold what is specific to that machine, such as mini-driver's greeter output, which matches its monitor.
 
 To add a console-only boot entry to a host, set `custom.desktop` to `"none"` inside `specialisation.<name>.configuration` in that host's `default.nix`. Never set `custom.desktop` outside a specialisation. Doing so conflicts with any specialisation that sets it.
 
@@ -66,10 +66,13 @@ Native libraries that projects need at runtime live in shared shells under `shel
 | Shell | For |
 |---|---|
 | `dotnet-desktop` | Avalonia and SkiaSharp desktop apps on .NET 10, including OpenAL audio |
+| `php` | PHP projects: the PHP interpreter and Composer |
 
-In the project folder, create `.envrc` containing `use flake ~/Projects/personal-nixos-flake#dotnet-desktop`, then run `direnv allow` once. Entering the folder loads the shell; leaving it unloads it. `.envrc` and `.direnv/` are ignored globally by git, so they stay out of project repositories.
+In the project folder, create `.envrc` containing `use flake ~/Projects/GitHub.com/DutchyD/personal-nixos-flake#dotnet-desktop`, then run `direnv allow` once. Entering the folder loads the shell; leaving it unloads it. `.envrc` and `.direnv/` are ignored globally by git, so they stay out of project repositories.
 
 Projects that need nothing beyond the plain SDK, such as web APIs, need no shell; `dotnet` is installed for the user.
+
+Playwright needs no shell. On hosts with `custom.nixLd.enable`, the Chromium and Firefox builds it downloads to `~/.cache/ms-playwright` run as on any other Linux, for any Playwright version. WebKit does not: its Linux build expects Ubuntu library versions that nixpkgs does not ship.
 
 Rider started from the desktop does not see direnv. Either install a direnv plugin from the JetBrains marketplace, or start Rider from a terminal inside the project.
 

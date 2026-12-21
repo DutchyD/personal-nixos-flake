@@ -7,8 +7,11 @@
 }:
 
 let
-  repoDir = "${config.home.homeDirectory}/Projects/GitHub.com/DutchyD/personal-nixos-flake/home/dutchy";
+  repoDir = "${osConfig.custom.flakePath}/home/dutchy";
   link = file: config.lib.file.mkOutOfStoreSymlink "${repoDir}/${file}";
+
+  # Monitor layouts are machine-specific; umbriel.toml optionally includes this file.
+  outputsFile = "umbriel-outputs/${osConfig.networking.hostName}.toml";
 in
 {
   config = lib.mkIf (osConfig.custom.desktop == "umbriel") {
@@ -20,6 +23,9 @@ in
     xdg.configFile = {
       "umbriel/config.toml".source = link "umbriel.toml";
       "noctalia/config.toml".source = link "noctalia.toml";
+      "umbriel/outputs.toml" = lib.mkIf (builtins.pathExists (./. + "/${outputsFile}")) {
+        source = link outputsFile;
+      };
     };
   };
 }

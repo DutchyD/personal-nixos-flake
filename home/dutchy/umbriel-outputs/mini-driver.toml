@@ -1,0 +1,11 @@
+# Outputs for mini-driver, included by home/dutchy/umbriel.toml as
+# ~/.config/umbriel/outputs.toml. Keep in sync with the noctalia-greeter output
+# in hosts/mini-driver/default.nix so login does not trigger a modeset.
+# Run `umbriel outputs` to find names and modes.
+
+[output.DP-1]
+mode = "5120x1440@120"
+position = [0, 0]
+scale = 1.0
+hdr = "on"
+sdr_white = 450

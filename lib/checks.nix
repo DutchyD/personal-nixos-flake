@@ -9,9 +9,14 @@ let
 
   referenceHost = nixosConfigurations.${lib.head (lib.attrNames nixosConfigurations)};
 
-  headlessHost = referenceHost.extendModules {
-    modules = [ { custom.desktop = "none"; } ];
-  };
+  withDesktop =
+    desktop:
+    referenceHost.extendModules {
+      modules = [ { custom.desktop = desktop; } ];
+    };
+
+  plasmaHost = withDesktop "plasma";
+  headlessHost = withDesktop "none";
 
   hasPlasma =
     config: config.services.desktopManager.plasma6.enable || config.services.displayManager.sddm.enable;
@@ -24,10 +29,15 @@ in
   '';
 
   plasma-exclusion =
-    assert lib.assertMsg (hasPlasma referenceHost.config)
-      "Plasma must be enabled when no other desktop is selected";
+    assert lib.assertMsg (lib.all (host: host.config.specialisation ? plasma) (
+      lib.attrValues nixosConfigurations
+    )) "Every host must have a plasma specialisation";
+    assert lib.assertMsg (hasPlasma plasmaHost.config) "Plasma must be enabled when it is selected";
+    assert lib.assertMsg (
+      !hasPlasma referenceHost.config
+    ) "Plasma must be absent from the default Umbriel entry";
     assert lib.assertMsg (
       !hasPlasma headlessHost.config
-    ) "Plasma must be absent when another desktop is selected";
+    ) "Plasma must be absent when no desktop is selected";
     pkgs.runCommand "plasma-exclusion" { } "touch $out";
 }

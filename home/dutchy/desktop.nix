@@ -16,7 +16,7 @@
       })
       firefox
       google-chrome
-      discord-ptb
+      discord
       spotify
       ghostty
     ];

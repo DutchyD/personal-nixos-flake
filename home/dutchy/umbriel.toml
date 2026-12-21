@@ -16,7 +16,7 @@
 files = []
 
 [include.optional]
-files = ["noctalia.toml"]
+files = ["noctalia.toml", "~/.config/umbriel/outputs.toml"]
 
 # ==============================================================================
 # General
@@ -73,12 +73,9 @@ autostart = ["noctalia"]
 # hdr = "auto"
 # sdr_transfer = "gamma22" # Or "srgb" for piecewise SDR decoding in HDR.
 
-[output.DP-1]
-mode = "5120x1440@120"
-position = [0, 0]
-scale = 1.0
-hdr = "on"
-sdr_white = 450
+# This file is shared by every host, so outputs live per host in
+# home/dutchy/umbriel-outputs/<hostname>.toml, included above as outputs.toml.
+# Hosts without one use each monitor's preferred mode.
 
 # ==============================================================================
 # Appearance

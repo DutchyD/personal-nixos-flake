@@ -13,7 +13,10 @@
       "umbriel"
       "none"
     ];
-    default = "plasma";
+    default = "umbriel";
     description = "Desktop environment of this boot entry. Only specialisations should set it.";
   };
+
+  # Every host gets a Plasma boot entry next to the default Umbriel one.
+  config.specialisation.plasma.configuration.custom.desktop = "plasma";
 }

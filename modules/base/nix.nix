@@ -1,10 +1,13 @@
 { config, lib, ... }:
 
+let
+  userHome = config.users.users.${config.custom.user.name}.home;
+in
 {
   options.custom.flakePath = lib.mkOption {
     type = lib.types.str;
-    default = "${config.users.users.${config.custom.user.name}.home}/Projects/personal-nixos-flake";
-    defaultText = lib.literalExpression ''"''${primary user home}/Projects/personal-nixos-flake"'';
+    default = "${userHome}/Projects/GitHub.com/DutchyD/personal-nixos-flake";
+    defaultText = lib.literalExpression ''"''${primary user home}/Projects/GitHub.com/DutchyD/personal-nixos-flake"'';
     description = "Absolute path of the local checkout of this flake, used as the default flake for nh.";
   };
 
