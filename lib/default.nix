@@ -5,6 +5,8 @@
   umbriel,
   luciole,
   dotnetOverlay,
+  rustOverlay,
+  claudeCodeOverlay,
 }:
 
 let
@@ -35,7 +37,11 @@ let
       modules = [
         {
           networking.hostName = hostName;
-          nixpkgs.overlays = [ dotnetOverlay ];
+          nixpkgs.overlays = [
+            dotnetOverlay
+            rustOverlay
+            claudeCodeOverlay
+          ];
         }
         ../hosts/${hostName}
         ../modules

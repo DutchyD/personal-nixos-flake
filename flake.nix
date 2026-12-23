@@ -20,8 +20,14 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Temporary: .NET SDK 11.0.101 until nixos-unstable has it; then remove it with dotnetOverlay and its uses.
     nixpkgs-dotnet.url = "github:NixOS/nixpkgs/e734e28f08cbd1b3b67811d85a177d3cb1d60146";
+    # Claude Code from nixpkgs master, which gets releases days before nixos-unstable; bump with `nix flake update nixpkgs-master`.
+    nixpkgs-master.url = "github:NixOS/nixpkgs/master";
   };
 
   outputs =
@@ -31,7 +37,9 @@
       plasma-manager,
       umbriel,
       luciole,
+      rust-overlay,
       nixpkgs-dotnet,
+      nixpkgs-master,
       ...
     }:
     let
@@ -39,9 +47,22 @@
       dotnetOverlay = final: prev: {
         dotnet-sdk_11-servicing = nixpkgs-dotnet.legacyPackages.${system}.dotnetCorePackages.sdk_11_0-bin;
       };
+      rustOverlay = rust-overlay.overlays.default;
+      claudeCodeOverlay = final: prev: {
+        inherit
+          (import nixpkgs-master {
+            inherit (prev.stdenv.hostPlatform) system;
+            inherit (prev) config;
+          })
+          claude-code
+          ;
+      };
       pkgs = import nixpkgs {
         inherit system;
-        overlays = [ dotnetOverlay ];
+        overlays = [
+          dotnetOverlay
+          rustOverlay
+        ];
       };
       nixosConfigurations = import ./lib {
         inherit
@@ -51,6 +72,8 @@
           umbriel
           luciole
           dotnetOverlay
+          rustOverlay
+          claudeCodeOverlay
           ;
       };
     in

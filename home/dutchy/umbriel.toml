@@ -16,7 +16,7 @@
 files = []
 
 [include.optional]
-files = ["~/.config/umbriel/outputs.toml", "noctalia.toml"]
+files = ["~/.config/umbriel/outputs.toml", "noctalia.toml", "steampunk/theme.toml"]
 
 # ==============================================================================
 # General
@@ -85,35 +85,74 @@ autostart = ["noctalia"]
 [appearance.blur]
 radius = 3
 
-# macOS-style title bar: traffic lights on the left, centered title.
+# Brass title bars in the style of Hearth. The metal, the frame and the cogs come from
+# umbriel-steampunk/, which is included above as steampunk/theme.toml. These colours win over
+# the ones that Noctalia writes to noctalia.toml.
 # https://docs.noctalia.dev/umbriel/title-bars/
 [appearance.title_bar]
 mode = "on"
-height = 28
-font = "sans bold 10"
+height = 34
+font = "Cinzel,sans bold 10"
 title_align = "center"
 button_position = "right"
 buttons = ["minimize", "maximize", "close"] # From the title outward; the last sits at the edge.
-button_size = 12
-button_gap = 8
-button_padding = 8
-button_corner_radius = 6
+button_size = 14
+button_gap = 12
+button_padding = 14
+button_corner_radius = 7
 button_glyph = "hover"
 
+[appearance.tab_bar]
+height = 26
+font = "Cinzel,sans bold 9"
+
+[colors]
+background = "#1A130CFF"
+text_primary = "#E6D2A4FF"
+text_muted = "#A8946AFF"
+accent_primary = "#9C6F2EFF"
+accent_secondary = "#FF7A1FFF"
+warning = "#D9A441FF"
+error = "#B5431FFF"
+insert_hint = "#FF7A1F70"
+shadow = "#000000B0"
+backdrop = "#0E0906FF"
+
+[colors.border]
+focused = "#9C6F2EFF"
+unfocused = "#3A2C17FF"
+outer = "#1A130CFF"
+
 [colors.title_bar]
-background = "#2A2A2CFF"
-background_unfocused = "#1F1F21FF"
-text = "#E5E5E7FF"
-text_unfocused = "#7C7C80FF"
-close = "#FF5F57FF"
-close_glyph = "#4D0000FF"
-close_glyph_hover = "#4D0000FF"
-minimize = "#FEBC2EFF"
-minimize_glyph = "#995700FF"
-minimize_glyph_hover = "#995700FF"
-maximize = "#28C840FF"
-maximize_glyph = "#006500FF"
-maximize_glyph_hover = "#006500FF"
+background = "#5C4524FF"
+background_unfocused = "#2A2012FF"
+text = "#F3E3BBFF"
+text_unfocused = "#9C8861FF"
+close = "#E2461FFF"
+close_glyph = "#2A0A02FF"
+close_glyph_hover = "#2A0A02FF"
+minimize = "#E8D6ABFF"
+minimize_glyph = "#3A2C17FF"
+minimize_glyph_hover = "#3A2C17FF"
+maximize = "#E0982EFF"
+maximize_glyph = "#3A1E02FF"
+maximize_glyph_hover = "#3A1E02FF"
+
+[colors.tab_bar]
+background = "#1A130CFF"
+tab_gap = "#0E0906FF"
+text = "#A8946AFF"
+active = "#9C6F2EFF"
+active_text = "#1C1105FF"
+active_unfocused = "#5C4524FF"
+active_unfocused_text = "#E6D2A4FF"
+urgent = "#B5431FFF"
+urgent_text = "#F3E3BBFF"
+
+[colors.overview]
+background_tint = "#0E090699"
+badge = "#9C6F2EFF"
+workspace_background = "#1A130CFF"
 
 # Choose the background color shown if the lock screen takes too long to appear.
 # [colors]

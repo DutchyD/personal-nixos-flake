@@ -1,0 +1,75 @@
+# Window decoration that matches Hearth. Its colours, font and title bar are set in ../umbriel.toml.
+
+[appearance]
+border_width = 8
+corner_radius = 12
+corner_shape = "circular"
+
+[appearance.shadow]
+softness = 28
+offset_x = 0
+offset_y = 8
+
+[effects]
+border = "hearth_frame_lit"
+border_unfocused = true
+# Without this, screenshots show title bars without their metal.
+in_capture = true
+# Every step of the cogs redraws the whole frame of the focused window.
+max_fps = 20
+
+[effects.preset.hearth_frame_lit]
+kind = "border"
+shader = "border.glsl"
+padding = 20
+palette = true
+
+[effects.preset.hearth_frame]
+kind = "border"
+shader = "border.glsl"
+padding = 20
+animated = false
+
+[effects.preset.hearth_plate_lit]
+kind = "backdrop"
+shader = "plate.glsl"
+palette = true
+
+[effects.preset.hearth_plate]
+kind = "backdrop"
+shader = "plate.glsl"
+
+[effects.preset.hearth_close]
+kind = "animation"
+shader = "close.glsl"
+
+[animation.windows_out]
+effect = "hearth_close"
+
+# The metal is drawn behind the title bar and shows through it. Parts that are more transparent
+# than blur_ignore_alpha get no metal, so the bar has to stay just above that.
+[[window_rule]]
+blur_ignore_alpha = 0.25
+title_bar_background = "#5C452444"
+title_bar_background_unfocused = "#5C452450"
+title_bar_close = "#FF3D14B8"
+title_bar_maximize = "#FF9A1FB0"
+title_bar_minimize = "#FFE9B0A0"
+backdrop_effect = "hearth_plate_lit"
+
+# The centre cog of Hearth would cover a centred title.
+[[window_rule]]
+match.is_maximized = true
+title_bar_title_align = "right"
+
+[[window_rule]]
+match.is_maximized_to_edges = true
+title_bar_title_align = "right"
+
+[[window_rule]]
+match.is_focused = false
+border_effect = "hearth_frame"
+backdrop_effect = "hearth_plate"
+title_bar_close = "#8F2A1480"
+title_bar_maximize = "#8A551A80"
+title_bar_minimize = "#94855F70"

@@ -22,6 +22,7 @@ in
 
     xdg.configFile = {
       "umbriel/config.toml".source = link "umbriel.toml";
+      "umbriel/steampunk".source = link "umbriel-steampunk";
       "noctalia/config.toml".source = link "noctalia.toml";
       "umbriel/outputs.toml" = lib.mkIf (builtins.pathExists (./. + "/${outputsFile}")) {
         source = link outputsFile;

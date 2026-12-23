@@ -26,6 +26,9 @@
 
     programs.luciole.enable = true;
 
+    # Window titles use the same font as Hearth.
+    fonts.packages = [ pkgs.cinzel ];
+
     # Luciole needs GVfs for Trash and remote folders.
     services.gvfs.enable = true;
 
