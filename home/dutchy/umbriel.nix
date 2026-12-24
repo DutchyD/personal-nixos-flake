@@ -18,7 +18,10 @@ in
     programs.umbriel.enable = true;
     programs.noctalia.enable = true;
 
-    home.packages = [ pkgs.nordic ];
+    home.packages = [
+      pkgs.nordic
+      (pkgs.callPackage ../../packages/hearth-cursors { })
+    ];
 
     xdg.configFile = {
       "umbriel/config.toml".source = link "umbriel.toml";

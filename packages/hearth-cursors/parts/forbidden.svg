@@ -1,0 +1,8 @@
+<path d="M8.6 8.6L23.4 23.4" stroke="#1c0f05" stroke-width="7"/>
+<circle cx="16" cy="16" r="10.6" fill="none" stroke="#1c0f05" stroke-width="7"/>
+<path d="M8.6 8.6L23.4 23.4" stroke="url(#hot-iron)" stroke-width="4"/>
+<circle cx="16" cy="16" r="10.6" fill="none" stroke="url(#hot-iron)" stroke-width="4.2"/>
+<circle cx="16" cy="5.4" r="1.2" fill="#ffe2a0" stroke="#1c0f05" stroke-width="0.5"/>
+<circle cx="26.6" cy="16" r="1.2" fill="#ffe2a0" stroke="#1c0f05" stroke-width="0.5"/>
+<circle cx="16" cy="26.6" r="1.2" fill="#ffe2a0" stroke="#1c0f05" stroke-width="0.5"/>
+<circle cx="5.4" cy="16" r="1.2" fill="#ffe2a0" stroke="#1c0f05" stroke-width="0.5"/>

@@ -1,0 +1,4 @@
+<g transform="rotate(@angle@ 16 16)">
+<path d="M29 11V29H11V25.8H25.8V11Z" fill="url(#copper)" stroke="#1c0f05" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M23.4 23.4L23 12.4L19 16.2L9.4 6.6L6.6 9.4L16.2 19L12.4 23Z" fill="url(#brass-light)" stroke="#1c0f05" stroke-width="1.5" stroke-linejoin="round"/>
+</g>

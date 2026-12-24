@@ -82,6 +82,8 @@
 
       devShells.${system} = import ./shells { inherit pkgs; };
 
+      packages.${system}.hearth-cursors = pkgs.callPackage ./packages/hearth-cursors { };
+
       formatter.${system} = pkgs.nixfmt-tree;
 
       checks.${system} = import ./lib/checks.nix {

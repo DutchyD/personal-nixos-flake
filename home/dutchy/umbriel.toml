@@ -206,7 +206,7 @@ workspace_background = "#1A130CFF"
 numlock_toggle = true
 
 [input.cursor]
-theme = "Nordic-cursors"
+theme = "Hearth"
 
 # Focus can follow the pointer across tiled, floating, and pinned windows.
 #
@@ -231,7 +231,10 @@ theme = "Nordic-cursors"
 # Applications and session
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Print" = { action = "spawn flameshot gui", repeat = false }
-"Mod" = "spawn noctalia msg panel-toggle launcher"
+# Opens Hearth's launcher, or Noctalia's while Hearth is not running.
+"Mod" = "spawn ~/Projects/GitHub.com/DutchyD/personal-app-shell/target/release/hearth launcher-toggle || noctalia msg panel-toggle launcher"
+"Mod+C" = { action = "spawn ~/Projects/GitHub.com/DutchyD/personal-app-shell/target/release/hearth menu-toggle", repeat = false }
+"Mod+D" = { action = "spawn ~/Projects/GitHub.com/DutchyD/personal-app-shell/target/release/hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }

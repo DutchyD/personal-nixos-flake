@@ -6,9 +6,10 @@ NixOS and Home Manager configurations for several machines, built from one flake
 
 | Path | Purpose |
 |---|---|
-| `flake.nix` | Inputs, and the outputs: hosts, formatter and checks |
+| `flake.nix` | Inputs, and the outputs: hosts, packages, shells, formatter and checks |
 | `lib/` | Host discovery and flake checks |
 | `shells/` | Shared development shells, loaded per project with direnv |
+| `packages/` | Packages of this flake, such as the Hearth cursor theme |
 | `hosts/<name>/` | One folder per machine: hardware, feature toggles and machine-specific settings. The folder name is the host name |
 | `modules/base/` | Settings every machine gets: boot, file systems, snapshots, nix, networking, locale, packages, user |
 | `modules/desktop/` | Desktop selection via `custom.desktop`, and the specialisations every host gets |
