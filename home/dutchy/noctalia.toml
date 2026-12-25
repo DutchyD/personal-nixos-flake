@@ -2,7 +2,13 @@
 mode = "dark"
 
 [dock]
-enabled = true
+enabled = false
 
 [notification]
 enable_daemon = false
+
+# Hearth shows these.
+[osd.kinds]
+volume = false
+volume_output = false
+brightness = false

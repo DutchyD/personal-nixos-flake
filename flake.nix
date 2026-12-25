@@ -20,6 +20,11 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Private: fetched with the GitHub login of the user who evaluates the flake.
+    hearth = {
+      url = "git+https://github.com/DutchyD/personal-app-shell";
+      flake = false;
+    };
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,6 +42,7 @@
       plasma-manager,
       umbriel,
       luciole,
+      hearth,
       rust-overlay,
       nixpkgs-dotnet,
       nixpkgs-master,
@@ -48,6 +54,9 @@
         dotnet-sdk_11-servicing = nixpkgs-dotnet.legacyPackages.${system}.dotnetCorePackages.sdk_11_0-bin;
       };
       rustOverlay = rust-overlay.overlays.default;
+      hearthOverlay = final: prev: {
+        hearth = final.callPackage ./packages/hearth { src = hearth; };
+      };
       claudeCodeOverlay = final: prev: {
         inherit
           (import nixpkgs-master {
@@ -62,6 +71,7 @@
         overlays = [
           dotnetOverlay
           rustOverlay
+          hearthOverlay
         ];
       };
       nixosConfigurations = import ./lib {
@@ -73,6 +83,7 @@
           luciole
           dotnetOverlay
           rustOverlay
+          hearthOverlay
           claudeCodeOverlay
           ;
       };
@@ -82,7 +93,10 @@
 
       devShells.${system} = import ./shells { inherit pkgs; };
 
-      packages.${system}.hearth-cursors = pkgs.callPackage ./packages/hearth-cursors { };
+      packages.${system} = {
+        inherit (pkgs) hearth;
+        hearth-cursors = pkgs.callPackage ./packages/hearth-cursors { };
+      };
 
       formatter.${system} = pkgs.nixfmt-tree;
 

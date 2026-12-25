@@ -19,9 +19,27 @@ in
     programs.noctalia.enable = true;
 
     home.packages = [
+      pkgs.hearth
       pkgs.nordic
       (pkgs.callPackage ../../packages/hearth-cursors { })
     ];
+
+    systemd.user.services.hearth = {
+      Unit = {
+        Description = "Hearth desktop shell";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "umbriel-session.target" ];
+        StartLimitIntervalSec = 60;
+        StartLimitBurst = 5;
+      };
+      Service = {
+        ExecStart = lib.getExe pkgs.hearth;
+        Slice = "session.slice";
+        Restart = "always";
+        RestartSec = 1;
+      };
+      Install.WantedBy = [ "umbriel-session.target" ];
+    };
 
     xdg.configFile = {
       "umbriel/config.toml".source = link "umbriel.toml";

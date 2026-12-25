@@ -232,24 +232,24 @@ theme = "Hearth"
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Print" = { action = "spawn flameshot gui", repeat = false }
 # Opens Hearth's launcher, or Noctalia's while Hearth is not running.
-"Mod" = "spawn ~/Projects/GitHub.com/DutchyD/personal-app-shell/target/release/hearth launcher-toggle || noctalia msg panel-toggle launcher"
-"Mod+C" = { action = "spawn ~/Projects/GitHub.com/DutchyD/personal-app-shell/target/release/hearth menu-toggle", repeat = false }
-"Mod+D" = { action = "spawn ~/Projects/GitHub.com/DutchyD/personal-app-shell/target/release/hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
+"Mod" = "spawn hearth launcher-toggle || noctalia msg panel-toggle launcher"
+"Mod+C" = { action = "spawn hearth menu-toggle", repeat = false }
+"Mod+D" = { action = "spawn hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
-# Media, volume and brightness keys from any input device, routed through the
-# Noctalia shell so its OSDs show. Safe while the session is locked.
+# Media, volume and brightness keys from any input device. Hearth shows the volume and the
+# brightness; Noctalia takes over while it is not running. Safe while the session is locked.
 # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel
-"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
-"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
-"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioRaiseVolume" = { action = "spawn hearth volume-up || noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn hearth volume-down || noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn hearth volume-mute || noctalia msg volume-mute", allow_when_locked = true, repeat = false }
 "XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
 "XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
 "XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
-"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
-"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn hearth brightness-up || noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn hearth brightness-down || noctalia msg brightness-down", allow_when_locked = true }
 
 # Focus and movement
 "Mod+Left" = "window-focus-left"

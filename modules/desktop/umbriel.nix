@@ -24,6 +24,9 @@
 
     services.displayManager.noctalia-greeter.enable = true;
 
+    # Hearth changes the brightness of external monitors over their cable, with ddcutil.
+    hardware.i2c.enable = true;
+
     programs.luciole.enable = true;
 
     # Window titles use the same font as Hearth.
@@ -43,6 +46,7 @@
 
     environment.systemPackages = [
       pkgs.kitty
+      pkgs.ddcutil
       pkgs.kdePackages.kwallet
       pkgs.kdePackages.dolphin
       pkgs.flameshot

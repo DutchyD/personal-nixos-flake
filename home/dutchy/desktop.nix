@@ -19,6 +19,7 @@
       discord
       spotify
       ghostty
+      obs-studio
     ];
   };
 }

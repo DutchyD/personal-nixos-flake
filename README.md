@@ -9,7 +9,7 @@ NixOS and Home Manager configurations for several machines, built from one flake
 | `flake.nix` | Inputs, and the outputs: hosts, packages, shells, formatter and checks |
 | `lib/` | Host discovery and flake checks |
 | `shells/` | Shared development shells, loaded per project with direnv |
-| `packages/` | Packages of this flake, such as the Hearth cursor theme |
+| `packages/` | Packages of this flake: the Hearth shell and its cursor theme |
 | `hosts/<name>/` | One folder per machine: hardware, feature toggles and machine-specific settings. The folder name is the host name |
 | `modules/base/` | Settings every machine gets: boot, file systems, snapshots, nix, networking, locale, packages, user |
 | `modules/desktop/` | Desktop selection via `custom.desktop`, and the specialisations every host gets |
@@ -52,6 +52,13 @@ Other options:
 
 Every host boots [Umbriel](https://github.com/noctalia-dev/umbriel) by default: the Umbriel Wayland compositor behind Noctalia Greeter on greetd, with the Noctalia shell and the [Luciole](https://github.com/noctalia-dev/luciole) file manager. Every host also has a `plasma` specialisation that runs KDE Plasma 6 behind SDDM instead. Pick it in the boot menu. Desktop applications in Home Manager follow the same choice.
 
+[Hearth](https://github.com/DutchyD/personal-app-shell) runs on top of Umbriel as the user service `hearth`. It starts at login and restarts when it crashes; its log is in `journalctl --user -u hearth`.
+
+- To update it, push the changes, then run `nix flake update hearth` and `nh os switch`.
+- To try a development build, run `systemctl --user stop hearth` and start the build from the project folder. The keybinds reach whichever Hearth is running. Afterwards, run `systemctl --user start hearth`.
+
+Its repository is private, so building a host with Umbriel needs a GitHub login that can read it: run `gh auth login` once. nh evaluates the flake as the current user and finds that login; root does not have it.
+
 The specialisations shared by all hosts are declared in `modules/desktop/default.nix`. Host folders only hold what is specific to that machine, such as mini-driver's greeter output, which matches its monitor.
 
 To add a console-only boot entry to a host, set `custom.desktop` to `"none"` inside `specialisation.<name>.configuration` in that host's `default.nix`. Never set `custom.desktop` outside a specialisation. Doing so conflicts with any specialisation that sets it.
@@ -85,7 +92,7 @@ To add a shell, create a file in `shells/` and list it in `shells/default.nix`. 
 2. On the machine, run `nixos-generate-config --show-hardware-config > hosts/<name>/hardware-configuration.nix`. Remove the generated header comment.
 3. Add `hosts/<name>/default.nix`. It imports the hardware file and sets the `custom` feature toggles and `system.stateVersion`. The host name comes from the folder name. Copy an existing host as a starting point.
 4. Run `git add` on the new folder. Flakes only see files tracked by git.
-5. For the first install, run `sudo nixos-rebuild boot --flake .#<name>`. After that, use nh.
+5. For the first install, run `gh auth login`, because the Hearth repository is private. Then run `nixos-rebuild boot --flake .#<name> --sudo` as the normal user. After that, use nh.
 
 Every host is expected to use btrfs with `/`, `/home` and `/nix` as separate mounts, as `nixos-generate-config` produces for the existing machines. Compression and snapshots depend on that layout.
 

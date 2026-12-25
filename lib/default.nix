@@ -6,6 +6,7 @@
   luciole,
   dotnetOverlay,
   rustOverlay,
+  hearthOverlay,
   claudeCodeOverlay,
 }:
 
@@ -40,6 +41,7 @@ let
           nixpkgs.overlays = [
             dotnetOverlay
             rustOverlay
+            hearthOverlay
             claudeCodeOverlay
           ];
         }
