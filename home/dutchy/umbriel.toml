@@ -24,7 +24,8 @@ files = ["~/.config/umbriel/outputs.toml", "noctalia.toml", "steampunk/theme.tom
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
-autostart = ["noctalia"]
+# Noctalia waits for Hearth, because the first of them collects the tray icons.
+autostart = ["for _ in $(seq 50); do busctl --user status org.kde.StatusNotifierWatcher && break; sleep 0.1; done; exec noctalia"]
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
 # xwayland_native_resolution = true
