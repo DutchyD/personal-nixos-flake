@@ -236,6 +236,7 @@ theme = "Hearth"
 "Mod" = "spawn hearth launcher-toggle || noctalia msg panel-toggle launcher"
 "Mod+C" = { action = "spawn hearth menu-toggle", repeat = false }
 "Mod+D" = { action = "spawn hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
+"Mod+V" = { action = "spawn hearth clipboard-toggle || noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+L" = { action = "spawn hearth lock", repeat = false }
 "Mod+Escape" = "session-quit"

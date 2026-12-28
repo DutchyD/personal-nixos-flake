@@ -3,11 +3,11 @@
     "hearth": {
       "flake": false,
       "locked": {
-        "lastModified": 1798445932,
-        "narHash": "sha256-QFTGzr/QbCFkeG7qRZARpyXyiqfzuNzAUD681ft7xa8=",
+        "lastModified": 1798462458,
+        "narHash": "sha256-Lsixny4NA18VEAgjHID5FgKEAzSJ44iMjYsmbpgDJTs=",
         "ref": "refs/heads/main",
-        "rev": "991921e0a159698741ba916e7f4cb2567ced262c",
-        "revCount": 41,
+        "rev": "5725880978f1b6651d32f6aeba40d08348e32e21",
+        "revCount": 43,
         "type": "git",
         "url": "https://github.com/DutchyD/personal-app-shell"
       },
