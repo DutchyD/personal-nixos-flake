@@ -7,6 +7,10 @@ enabled = false
 [notification]
 enable_daemon = false
 
+# Hearth draws it.
+[wallpaper]
+enabled = false
+
 # Hearth shows these.
 [osd.kinds]
 volume = false

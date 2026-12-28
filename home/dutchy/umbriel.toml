@@ -237,18 +237,19 @@ theme = "Hearth"
 "Mod+C" = { action = "spawn hearth menu-toggle", repeat = false }
 "Mod+D" = { action = "spawn hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
+"Mod+L" = { action = "spawn hearth lock", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
-# Media, volume and brightness keys from any input device. Hearth shows the volume and the
-# brightness; Noctalia takes over while it is not running. Safe while the session is locked.
+# Media, volume and brightness keys from any input device. Hearth handles them; Noctalia takes over
+# while it is not running. Safe while the session is locked.
 # https://docs.noctalia.dev/noctalia/compositor-settings/umbriel
 "XF86AudioRaiseVolume" = { action = "spawn hearth volume-up || noctalia msg volume-up", allow_when_locked = true }
 "XF86AudioLowerVolume" = { action = "spawn hearth volume-down || noctalia msg volume-down", allow_when_locked = true }
 "XF86AudioMute" = { action = "spawn hearth volume-mute || noctalia msg volume-mute", allow_when_locked = true, repeat = false }
-"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
-"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
-"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn hearth media-toggle || noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn hearth media-next || noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn hearth media-previous || noctalia msg media previous", allow_when_locked = true }
 "XF86MonBrightnessUp" = { action = "spawn hearth brightness-up || noctalia msg brightness-up", allow_when_locked = true }
 "XF86MonBrightnessDown" = { action = "spawn hearth brightness-down || noctalia msg brightness-down", allow_when_locked = true }
 
@@ -260,7 +261,6 @@ theme = "Hearth"
 "Mod+H" = "window-focus-left"
 "Mod+J" = "window-focus-down"
 "Mod+K" = "window-focus-up"
-"Mod+L" = "window-focus-right"
 "Mod+F1" = "window-focus-next"
 "Mod+Shift+Left" = "column-move-left"
 "Mod+Shift+Down" = "window-move-down"
