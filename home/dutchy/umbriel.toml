@@ -231,7 +231,9 @@ theme = "Hearth"
 
 # Applications and session
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
-"Print" = { action = "spawn flameshot gui", repeat = false }
+# Hearth's camera for photos and films.
+"Print" = { action = "spawn hearth camera-toggle", repeat = false }
+"Shift+Print" = { action = "spawn hearth film-toggle", repeat = false }
 # Opens Hearth's launcher, or Noctalia's while Hearth is not running.
 "Mod" = "spawn hearth launcher-toggle || noctalia msg panel-toggle launcher"
 "Mod+C" = { action = "spawn hearth menu-toggle", repeat = false }
@@ -478,6 +480,11 @@ blur_popups = true
 [[layer_rule]]
 match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
 blur_optimized = false
+
+# Keeps Hearth's finished photos and films out of new ones.
+[[layer_rule]]
+match.namespace = "^hearth-darkroom$"
+block_capture = true
 
 # ==============================================================================
 # Overview

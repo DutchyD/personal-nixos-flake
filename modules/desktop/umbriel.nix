@@ -49,7 +49,6 @@
       pkgs.ddcutil
       pkgs.kdePackages.kwallet
       pkgs.kdePackages.dolphin
-      pkgs.flameshot
       pkgs.kdePackages.kio-extras
       pkgs.kdePackages.ffmpegthumbs
       pkgs.kdePackages.kdegraphics-thumbnailers
