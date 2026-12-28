@@ -291,7 +291,7 @@ theme = "Hearth"
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
-"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+O" = { action = "spawn hearth overview-toggle || umbriel msg overview-toggle", repeat = false }
 
 # Workspaces
 # Move the whole workspace, retaining its name, layout, and windows.
@@ -487,7 +487,7 @@ blur_optimized = false
 [hot_corners.top_left]
 enabled = true
 delay_ms = 500
-action = "overview-open"
+action = "spawn hearth overview-toggle || umbriel msg overview-open"
 
 # Window-rule opacity and blur fade on focus changes by default. Disable this
 # independently of border fades, or choose its own duration and curve.
