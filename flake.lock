@@ -1,13 +1,28 @@
 {
   "nodes": {
+    "crane": {
+      "locked": {
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "hearth": {
       "flake": false,
       "locked": {
-        "lastModified": 1798462458,
-        "narHash": "sha256-Lsixny4NA18VEAgjHID5FgKEAzSJ44iMjYsmbpgDJTs=",
+        "lastModified": 1798467589,
+        "narHash": "sha256-2m3t7RrD1u1hhhF+ygrxOBtq/iAg2aPBfoK87bUWbHc=",
         "ref": "refs/heads/main",
-        "rev": "5725880978f1b6651d32f6aeba40d08348e32e21",
-        "revCount": 43,
+        "rev": "341780e4da772ce1a27c04ba2e2437b8ee61874f",
+        "revCount": 45,
         "type": "git",
         "url": "https://github.com/DutchyD/personal-app-shell"
       },
@@ -130,6 +145,7 @@
     },
     "root": {
       "inputs": {
+        "crane": "crane",
         "hearth": "hearth",
         "home-manager": "home-manager",
         "luciole": "luciole",

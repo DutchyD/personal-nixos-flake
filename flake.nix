@@ -29,6 +29,7 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    crane.url = "github:ipetkov/crane";
     # Temporary: .NET SDK 11.0.101 until nixos-unstable has it; then remove it with dotnetOverlay and its uses.
     nixpkgs-dotnet.url = "github:NixOS/nixpkgs/e734e28f08cbd1b3b67811d85a177d3cb1d60146";
     # Claude Code from nixpkgs master, which gets releases days before nixos-unstable; bump with `nix flake update nixpkgs-master`.
@@ -44,6 +45,7 @@
       luciole,
       hearth,
       rust-overlay,
+      crane,
       nixpkgs-dotnet,
       nixpkgs-master,
       ...
@@ -55,7 +57,10 @@
       };
       rustOverlay = rust-overlay.overlays.default;
       hearthOverlay = final: prev: {
-        hearth = final.callPackage ./packages/hearth { src = hearth; };
+        hearth = final.callPackage ./packages/hearth {
+          inherit crane;
+          src = hearth;
+        };
       };
       claudeCodeOverlay = final: prev: {
         inherit
