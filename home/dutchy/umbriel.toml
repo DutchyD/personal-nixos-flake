@@ -236,11 +236,12 @@ theme = "Hearth"
 "Shift+Print" = { action = "spawn hearth film-toggle", repeat = false }
 # Opens Hearth's launcher, or Noctalia's while Hearth is not running.
 "Mod" = "spawn hearth launcher-toggle || noctalia msg panel-toggle launcher"
-"Mod+C" = { action = "spawn hearth menu-toggle", repeat = false }
+"Mod+S" = { action = "spawn hearth menu-toggle", repeat = false }
+"Mod+C" = { action = "spawn hearth tiling-center || umbriel msg column-center", repeat = false }
 "Mod+D" = { action = "spawn hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
 "Mod+V" = { action = "spawn hearth clipboard-toggle || noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
-"Mod+L" = { action = "spawn hearth lock", repeat = false }
+"Mod+Alt+L" = { action = "spawn hearth lock", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
@@ -256,20 +257,36 @@ theme = "Hearth"
 "XF86MonBrightnessUp" = { action = "spawn hearth brightness-up || noctalia msg brightness-up", allow_when_locked = true }
 "XF86MonBrightnessDown" = { action = "spawn hearth brightness-down || noctalia msg brightness-down", allow_when_locked = true }
 
-# Focus and movement
-"Mod+Left" = "window-focus-left"
-"Mod+Down" = "window-focus-down"
-"Mod+Up" = "window-focus-up"
-"Mod+Right" = "window-focus-right"
-"Mod+H" = "window-focus-left"
-"Mod+J" = "window-focus-down"
-"Mod+K" = "window-focus-up"
+# Focus and movement: Mod looks around, and Mod+Ctrl moves things. Hearth handles tiled workspaces, and passes the others on to
+# Umbriel.
+"Mod+Left" = "spawn hearth tiling-focus-left || umbriel msg window-focus-left"
+"Mod+Down" = "spawn hearth tiling-focus-down || umbriel msg window-focus-down"
+"Mod+Up" = "spawn hearth tiling-focus-up || umbriel msg window-focus-up"
+"Mod+Right" = "spawn hearth tiling-focus-right || umbriel msg window-focus-right"
+"Mod+H" = "spawn hearth tiling-focus-left || umbriel msg window-focus-left"
+"Mod+J" = "spawn hearth tiling-focus-down || umbriel msg window-focus-down"
+"Mod+K" = "spawn hearth tiling-focus-up || umbriel msg window-focus-up"
+"Mod+L" = "spawn hearth tiling-focus-right || umbriel msg window-focus-right"
+"Mod+Home" = "spawn hearth tiling-focus-first || umbriel msg column-focus-first"
+"Mod+End" = "spawn hearth tiling-focus-last || umbriel msg column-focus-last"
 "Mod+F1" = "window-focus-next"
-# Hearth moves the windows of tiled workspaces, and passes the others on to Umbriel.
+"Mod+Ctrl+Left" = "spawn hearth tiling-move-left || umbriel msg column-move-left"
+"Mod+Ctrl+Down" = "spawn hearth tiling-move-down || umbriel msg window-move-down"
+"Mod+Ctrl+Up" = "spawn hearth tiling-move-up || umbriel msg window-move-up"
+"Mod+Ctrl+Right" = "spawn hearth tiling-move-right || umbriel msg column-move-right"
+"Mod+Ctrl+H" = "spawn hearth tiling-move-left || umbriel msg column-move-left"
+"Mod+Ctrl+J" = "spawn hearth tiling-move-down || umbriel msg window-move-down"
+"Mod+Ctrl+K" = "spawn hearth tiling-move-up || umbriel msg window-move-up"
+"Mod+Ctrl+L" = "spawn hearth tiling-move-right || umbriel msg column-move-right"
 "Mod+Shift+Left" = "spawn hearth tiling-move-left || umbriel msg column-move-left"
 "Mod+Shift+Down" = "spawn hearth tiling-move-down || umbriel msg window-move-down"
 "Mod+Shift+Up" = "spawn hearth tiling-move-up || umbriel msg window-move-up"
 "Mod+Shift+Right" = "spawn hearth tiling-move-right || umbriel msg column-move-right"
+"Mod+Ctrl+Home" = "spawn hearth tiling-move-first || umbriel msg column-move-to-first"
+"Mod+Ctrl+End" = "spawn hearth tiling-move-last || umbriel msg column-move-to-last"
+# Into the column on this side, or out of the own one.
+"Mod+BracketLeft" = "spawn hearth tiling-join-left || umbriel msg window-consume-or-expel-left"
+"Mod+BracketRight" = "spawn hearth tiling-join-right || umbriel msg window-consume-or-expel-right"
 
 # Hearth's tiles: on or off for the workspace, or for all windows of the focused application.
 "Mod+G" = { action = "spawn hearth tiling-toggle", repeat = false }
@@ -287,12 +304,15 @@ theme = "Hearth"
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+F" = { action = "spawn hearth tiling-maximize || umbriel msg window-toggle-maximize-to-edges", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
-"Mod+R" = "window-cycle-primary-extent"
+"Mod+R" = "spawn hearth tiling-cycle-width || umbriel msg window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-primary-extent-back"
-"Mod+Minus" = "window-modify-primary-extent -0.02"
-"Mod+Equal" = "window-modify-primary-extent +0.02"
+"Mod+Minus" = "spawn hearth tiling-narrower || umbriel msg window-modify-primary-extent -0.1"
+"Mod+Equal" = "spawn hearth tiling-wider || umbriel msg window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "spawn hearth tiling-lower || umbriel msg window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "spawn hearth tiling-taller || umbriel msg window-modify-secondary-extent +0.1"
 "Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
 "Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
 "Mod+Comma" = "window-consume-left"
@@ -301,36 +321,57 @@ theme = "Hearth"
 "Mod+Ctrl+Period" = "window-consume-from-right"
 # Needs layout.mode = "dwindle".
 # "Mod+Alt+T" = "layout-toggle-split"
-"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
-"Mod+Alt+Right" = "column-focus-tab-next"
-"Mod+Alt+Left" = "column-focus-tab-previous"
-"Mod+WheelUp" = "window-focus-left"
-"Mod+WheelDown" = "window-focus-right"
+"Mod+W" = { action = "spawn hearth tiling-tabs || umbriel msg column-toggle-tabbed", repeat = false }
+"Mod+Alt+Right" = "spawn hearth tiling-tab-next || umbriel msg column-focus-tab-next"
+"Mod+Alt+Left" = "spawn hearth tiling-tab-previous || umbriel msg column-focus-tab-previous"
+"Mod+Shift+WheelUp" = "spawn hearth tiling-focus-left || umbriel msg window-focus-left"
+"Mod+Shift+WheelDown" = "spawn hearth tiling-focus-right || umbriel msg window-focus-right"
 "Mod+O" = { action = "spawn hearth overview-toggle || umbriel msg overview-toggle", repeat = false }
+# All columns of the workspace at once.
+"Mod+Shift+O" = { action = "spawn hearth tiling-overview", repeat = false }
 
 # Workspaces
 # Move the whole workspace, retaining its name, layout, and windows.
 # "Mod+Ctrl+Page_Down" = "workspace-move-to-output-next"
 # "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous"
 # "Mod+Ctrl+W" = "workspace-move-to-output current WEB --output DP-1"
-"Mod+1" = "workspace-switch 1"
-"Mod+2" = "workspace-switch 2"
-"Mod+3" = "workspace-switch 3"
-"Mod+4" = "workspace-switch 4"
-"Mod+5" = "workspace-switch 5"
-"Mod+6" = "workspace-switch 6"
-"Mod+7" = "workspace-switch 7"
-"Mod+8" = "workspace-switch 8"
-"Mod+9" = "workspace-switch 9"
-"Mod+Shift+1" = "window-move-to-workspace 1"
-"Mod+Shift+2" = "window-move-to-workspace 2"
-"Mod+Shift+3" = "window-move-to-workspace 3"
-"Mod+Shift+4" = "window-move-to-workspace 4"
-"Mod+Shift+5" = "window-move-to-workspace 5"
-"Mod+Shift+6" = "window-move-to-workspace 6"
-"Mod+Shift+7" = "window-move-to-workspace 7"
-"Mod+Shift+8" = "window-move-to-workspace 8"
-"Mod+Shift+9" = "window-move-to-workspace 9"
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+U" = "workspace-next"
+"Mod+Ctrl+Page_Up" = "window-move-to-workspace-previous"
+"Mod+Ctrl+Page_Down" = "window-move-to-workspace-next"
+"Mod+Ctrl+I" = "window-move-to-workspace-previous"
+"Mod+Ctrl+U" = "window-move-to-workspace-next"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Ctrl+1" = "window-move-to-workspace --index 1"
+"Mod+Ctrl+2" = "window-move-to-workspace --index 2"
+"Mod+Ctrl+3" = "window-move-to-workspace --index 3"
+"Mod+Ctrl+4" = "window-move-to-workspace --index 4"
+"Mod+Ctrl+5" = "window-move-to-workspace --index 5"
+"Mod+Ctrl+6" = "window-move-to-workspace --index 6"
+"Mod+Ctrl+7" = "window-move-to-workspace --index 7"
+"Mod+Ctrl+8" = "window-move-to-workspace --index 8"
+"Mod+Ctrl+9" = "window-move-to-workspace --index 9"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
 
 # Scratchpad
 "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }

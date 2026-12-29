@@ -1,6 +1,6 @@
 { umbriel }:
 
 umbriel.overrideAttrs (old: {
-  # Adds window-set-geometry and window-grab, with which Hearth tiles windows.
+  # Adds the commands and pointer events with which Hearth tiles windows.
   patches = (old.patches or [ ]) ++ [ ./window-geometry.patch ];
 })
