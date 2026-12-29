@@ -10,6 +10,7 @@
   config = lib.mkIf (config.custom.desktop == "umbriel") {
     programs.umbriel = {
       enable = true;
+      package = pkgs.umbriel;
       # Upstream tests call dbus-run-session without --config-file, which fails in the Nix sandbox.
       portalPackage = options.programs.umbriel.portalPackage.default.overrideAttrs (old: {
         doCheck = false;

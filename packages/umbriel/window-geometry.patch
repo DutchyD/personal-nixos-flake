@@ -1,0 +1,223 @@
+diff --git a/meson.build b/meson.build
+index e7d0567..4e71bf0 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1095,6 +1095,7 @@ core_sources = files(
+   'src/server/event_pacer.cpp',
+   'src/server/ipc.cpp',
+   'src/server/ipc_commands.cpp',
++  'src/server/ipc_window_geometry.cpp',
+   'src/server/output_preview.cpp',
+   'src/server/keyboards.cpp',
+ )
+diff --git a/src/server/ipc_commands.cpp b/src/server/ipc_commands.cpp
+index 529b4da..6d16012 100644
+--- a/src/server/ipc_commands.cpp
++++ b/src/server/ipc_commands.cpp
+@@ -1968,6 +1968,10 @@ namespace umbriel {
+        IpcCommandGroup::Control, true, &IpcCommands::xwaylandSettings, nullptr},
+       {"workspace-activate", "<id> <output>", "activate an existing workspace by ID on its output",
+        IpcCommandGroup::Control, true, &IpcCommands::workspaceActivate, nullptr},
++      {"window-set-geometry", "(<window-id> <x> <y> <width> <height>)...", "place floating windows by their outer frames",
++       IpcCommandGroup::Control, true, &IpcCommands::windowSetGeometry, nullptr},
++      {"window-raise", "<window-id>...", "raise windows without focusing them, the last on top", IpcCommandGroup::Control,
++       true, &IpcCommands::windowRaise, nullptr},
+       {"output-create", "<name> [mode]", "create a virtual output (optional mode, as 1920x1080@60)",
+        IpcCommandGroup::Control, true, &IpcCommands::outputCreate, &printOutputName},
+       {"output-destroy", "<name>", "destroy a virtual output", IpcCommandGroup::Control, true,
+@@ -1989,6 +1993,8 @@ namespace umbriel {
+        &printWindows},
+       {"focused-window", "", "print the focused window (app id and title)", IpcCommandGroup::Inspect, false,
+        &IpcCommands::focusedWindow, &printWindowRow},
++      {"window-grab", "", "show the window that the pointer moves or resizes", IpcCommandGroup::Inspect, false,
++       &IpcCommands::windowGrab, nullptr},
+       {"workspaces", "", "list workspaces and their layouts", IpcCommandGroup::Inspect, false, &IpcCommands::workspaces,
+        &printWorkspaces},
+       {"submap", "", "show the active keybind submap", IpcCommandGroup::Inspect, false, &IpcCommands::submap,
+diff --git a/src/server/ipc_commands.h b/src/server/ipc_commands.h
+index f100c1b..1f8fbe7 100644
+--- a/src/server/ipc_commands.h
++++ b/src/server/ipc_commands.h
+@@ -39,6 +39,12 @@ namespace umbriel {
+     static nlohmann::json effects(Server& server, IpcArgs args);
+     static nlohmann::json windows(Server& server, IpcArgs args);
+     static nlohmann::json focusedWindow(Server& server, IpcArgs args);
++    // Places floating windows by their outer frames; the reply holds the resulting frame of each, or null.
++    static nlohmann::json windowSetGeometry(Server& server, IpcArgs args);
++    // Raises windows without focusing them, the last on top.
++    static nlohmann::json windowRaise(Server& server, IpcArgs args);
++    // The window that the pointer moves or resizes, or null.
++    static nlohmann::json windowGrab(Server& server, IpcArgs args);
+     static nlohmann::json workspaces(Server& server, IpcArgs args);
+     static nlohmann::json workspaceActivate(Server& server, IpcArgs args);
+     static nlohmann::json xwaylandSettings(Server& server, IpcArgs args);
+diff --git a/src/server/ipc_window_geometry.cpp b/src/server/ipc_window_geometry.cpp
+new file mode 100644
+index 0000000..28d97dd
+--- /dev/null
++++ b/src/server/ipc_window_geometry.cpp
+@@ -0,0 +1,112 @@
++#include "input/cursor.h"
++#include "server/ipc_commands.h"
++#include "server/server.h"
++#include "view/view.h"
++#include "wlr.h"
++
++#include <charconv>
++#include <cmath>
++#include <nlohmann/json.hpp>
++#include <optional>
++#include <string>
++#include <vector>
++
++namespace umbriel {
++
++  namespace {
++    constexpr size_t kWordsPerWindow = 5;
++    constexpr const char* kUsage = "usage: window-set-geometry (<window-id> <x> <y> <width> <height>)...";
++
++    struct GeometryRequest {
++      View* view = nullptr;
++      wlr_box frame{};
++    };
++
++    std::optional<int> parseCoordinate(const std::string& word) {
++      int value = 0;
++      const char* end = word.data() + word.size();
++      const auto [stopped, error] = std::from_chars(word.data(), end, value);
++      constexpr int kLimit = 1'000'000;
++      if (error != std::errc{} || stopped != end || value < -kLimit || value > kLimit) {
++        return std::nullopt;
++      }
++      return value;
++    }
++
++    View* mappedView(Server& server, const std::string& id) {
++      for (const auto& view : server.views()) {
++        const char* identifier = view->extForeignIdentifier();
++        if (view->mapped() && identifier != nullptr && id == identifier) {
++          return view.get();
++        }
++      }
++      return nullptr;
++    }
++  } // namespace
++
++  nlohmann::json IpcCommands::windowSetGeometry(Server& server, IpcArgs args) {
++    if (args.empty() || args.size() % kWordsPerWindow != 0) {
++      return nlohmann::json{{"err", kUsage}};
++    }
++    std::vector<GeometryRequest> requests;
++    requests.reserve(args.size() / kWordsPerWindow);
++    for (size_t start = 0; start < args.size(); start += kWordsPerWindow) {
++      const auto x = parseCoordinate(args[start + 1]);
++      const auto y = parseCoordinate(args[start + 2]);
++      const auto width = parseCoordinate(args[start + 3]);
++      const auto height = parseCoordinate(args[start + 4]);
++      if (!x || !y || !width || !height || *width <= 0 || *height <= 0) {
++        return nlohmann::json{{"err", kUsage}};
++      }
++      requests.push_back({
++          .view = mappedView(server, args[start]),
++          .frame = {.x = *x, .y = *y, .width = *width, .height = *height},
++      });
++    }
++    nlohmann::json frames = nlohmann::json::array();
++    for (const auto& [view, frame] : requests) {
++      const auto placed = view != nullptr ? view->setFloatingFrame(frame) : std::nullopt;
++      if (!placed) {
++        frames.push_back(nullptr);
++        continue;
++      }
++      frames.push_back({
++          {"x", placed->x},
++          {"y", placed->y},
++          {"width", placed->width},
++          {"height", placed->height},
++          {"title_bar", view->titleBarHeight()},
++      });
++    }
++    return nlohmann::json{{"ok", frames}};
++  }
++
++  nlohmann::json IpcCommands::windowRaise(Server& server, IpcArgs args) {
++    std::vector<View*> views;
++    views.reserve(args.size());
++    for (const std::string& id : args) {
++      if (View* view = mappedView(server, id); view != nullptr) {
++        views.push_back(view);
++      }
++    }
++    View::raiseInOrder(views);
++    return nlohmann::json{{"ok", views.size()}};
++  }
++
++  nlohmann::json IpcCommands::windowGrab(Server& server, IpcArgs /*args*/) {
++    const Cursor* cursor = server.cursor();
++    const View* view = cursor->grabbedView();
++    const bool moving = cursor->isDraggingView(view);
++    if (view == nullptr || view->extForeignIdentifier() == nullptr || (!moving && !cursor->isResizingView(view))) {
++      return nlohmann::json{{"ok", nullptr}};
++    }
++    return nlohmann::json{
++        {"ok",
++         {{"id", view->extForeignIdentifier()},
++          {"kind", moving ? "move" : "resize"},
++          {"x", static_cast<int>(std::lround(cursor->wlr()->x))},
++          {"y", static_cast<int>(std::lround(cursor->wlr()->y))}}}
++    };
++  }
++
++} // namespace umbriel
+diff --git a/src/view/view.h b/src/view/view.h
+index a8c4756..3959513 100644
+--- a/src/view/view.h
++++ b/src/view/view.h
+@@ -505,6 +505,10 @@ namespace umbriel {
+     bool centerFloating();
+     // Place the floating window at an anchored position in its output's usable area. False when not floating.
+     bool moveFloatingTo(const WindowPosition& position);
++    // Place the floating window so that it and its title bar fill `frame`, in layout coordinates and not clamped to the
++    // usable area. A client whose size hints keep it smaller is centered. Returns the resulting frame, or nullopt when
++    // not floating, attached, fullscreen or held by the pointer.
++    std::optional<wlr_box> setFloatingFrame(const wlr_box& frame);
+     // Shift the floating window by logical pixels, clamped to its output's usable area. False when not floating.
+     bool moveFloatingBy(int deltaX, int deltaY);
+     // Move the floating window to one edge of its output's usable area, inside the layout struts, gap and borders, and
+diff --git a/src/view/view_floating.cpp b/src/view/view_floating.cpp
+index 8b96134..7bd077d 100644
+--- a/src/view/view_floating.cpp
++++ b/src/view/view_floating.cpp
+@@ -275,6 +275,32 @@ namespace umbriel {
+     return true;
+   }
+ 
++  std::optional<wlr_box> View::setFloatingFrame(const wlr_box& frame) {
++    if (!m_mapped || m_tiled || attached() || scheduledFullscreen() || currentFullscreen() || sizeGrabActive()) {
++      return std::nullopt;
++    }
++    if (const Cursor* cursor = m_server->cursor(); cursor != nullptr && cursor->isDraggingView(this)) {
++      return std::nullopt;
++    }
++    clearRegionState();
++    dropMaximizedForResize();
++    const int bar = titleBarHeight();
++    const SizeHints hints = sizeHints();
++    const int width = clampWidth(frame.width, hints);
++    const int height = clampHeight(std::max(1, frame.height - bar), hints);
++    const FloatingPoint origin{
++        .x = frame.x + (std::max(0, frame.width - width) / 2),
++        .y = frame.y + bar + (std::max(0, frame.height - bar - height) / 2),
++    };
++    if (floatingSize() != std::array{width, height}) {
++      requestFloatingSize(width, height);
++      beginResizeAnimation(width, height);
++    }
++    animateTo(origin.x, origin.y);
++    m_floating.rememberPositionFraction(origin, floatingUsableArea());
++    return wlr_box{.x = origin.x, .y = origin.y - bar, .width = width, .height = height + bar};
++  }
++
+   bool View::moveFloatingToEdge(wlr_edges edge) {
+     if (!m_mapped || m_tiled || scheduledFullscreen() || currentFullscreen()) {
+       return false;

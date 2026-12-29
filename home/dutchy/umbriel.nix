@@ -39,7 +39,10 @@ let
 in
 {
   config = lib.mkIf (osConfig.custom.desktop == "umbriel") {
-    programs.umbriel.enable = true;
+    programs.umbriel = {
+      enable = true;
+      package = pkgs.umbriel;
+    };
     programs.noctalia.enable = true;
 
     home.packages = [

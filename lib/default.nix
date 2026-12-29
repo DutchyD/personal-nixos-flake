@@ -17,6 +17,12 @@ let
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../hosts)
   );
 
+  umbrielOverlay = _: prev: {
+    umbriel = import ../packages/umbriel {
+      umbriel = umbriel.packages.${prev.stdenv.hostPlatform.system}.default;
+    };
+  };
+
   homeManagerWiring =
     { config, ... }:
     {
@@ -43,6 +49,7 @@ let
             rustOverlay
             hearthOverlay
             claudeCodeOverlay
+            umbrielOverlay
           ];
         }
         ../hosts/${hostName}

@@ -265,10 +265,22 @@ theme = "Hearth"
 "Mod+J" = "window-focus-down"
 "Mod+K" = "window-focus-up"
 "Mod+F1" = "window-focus-next"
-"Mod+Shift+Left" = "column-move-left"
-"Mod+Shift+Down" = "window-move-down"
-"Mod+Shift+Up" = "window-move-up"
-"Mod+Shift+Right" = "column-move-right"
+# Hearth moves the windows of tiled workspaces, and passes the others on to Umbriel.
+"Mod+Shift+Left" = "spawn hearth tiling-move-left || umbriel msg column-move-left"
+"Mod+Shift+Down" = "spawn hearth tiling-move-down || umbriel msg window-move-down"
+"Mod+Shift+Up" = "spawn hearth tiling-move-up || umbriel msg window-move-up"
+"Mod+Shift+Right" = "spawn hearth tiling-move-right || umbriel msg column-move-right"
+
+# Hearth's tiles: on or off for the workspace, or for all windows of the focused application.
+"Mod+G" = { action = "spawn hearth tiling-toggle", repeat = false }
+"Mod+Shift+G" = { action = "spawn hearth tiling-toggle-app", repeat = false }
+# Closer to the focused window, and back out.
+"Mod+Z" = { action = "spawn hearth tiling-zoom-in", repeat = false }
+"Mod+X" = { action = "spawn hearth tiling-zoom-out", repeat = false }
+"Mod+Ctrl+WheelUp" = "spawn hearth tiling-zoom-in"
+"Mod+Ctrl+WheelDown" = "spawn hearth tiling-zoom-out"
+"Mod+B" = { action = "spawn hearth tiling-balance", repeat = false }
+"Mod+Alt+G" = { action = "spawn hearth tiling-turn", repeat = false }
 
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
