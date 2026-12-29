@@ -237,10 +237,18 @@ index 0bc77fa..547970b 100644
        return;
      }
 diff --git a/src/input/keyboard.cpp b/src/input/keyboard.cpp
-index 0c51619..ae1777b 100644
+index 0c51619..929b579 100644
 --- a/src/input/keyboard.cpp
 +++ b/src/input/keyboard.cpp
-@@ -467,6 +467,9 @@ namespace umbriel {
+@@ -306,6 +306,7 @@ namespace umbriel {
+     if (Overview* overview = m_server->overview(); overview != nullptr && overview->switching()) {
+       overview->switcherModifiers(m_server->keyboardModifiers());
+     }
++    m_server->cursor()->tileInput().modifiersChanged();
+     if (m_server->screenshots().selecting()) {
+       m_server->cursor()->updateRegionCursor();
+     } else {
+@@ -467,6 +468,9 @@ namespace umbriel {
            freshPress, m_virtual
        );
        handled = handled || confirmationConsumed;
@@ -252,10 +260,10 @@ index 0c51619..ae1777b 100644
          m_consumedKeycodes.insert(event->keycode);
 diff --git a/src/input/tile_input.cpp b/src/input/tile_input.cpp
 new file mode 100644
-index 0000000..15ac3bc
+index 0000000..3b5db22
 --- /dev/null
 +++ b/src/input/tile_input.cpp
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,360 @@
 +#include "input/tile_input.h"
 +
 +#include "input/cursor.h"
@@ -328,7 +336,20 @@ index 0000000..15ac3bc
 +    m_grab->gripY = std::clamp((m_grab->startY - shown.y + bar) / std::max(1, shown.height + bar), 0.0, 1.0);
 +    m_grab->lifted = true;
 +    view.raiseToTop();
-+    static_cast<void>(view.setFloatingFrame({shown.x, shown.y - bar, width, height}));
++    // The card is a smaller picture of the window, whose client draws nothing new for it.
++    const View::ClientSize client = view.scheduledSize();
++    const wlr_box natural{
++        .width = view.toTileLength(client.width > 0 ? client.width : shown.width),
++        .height = view.toTileLength(client.height > 0 ? client.height : shown.height) + bar,
++    };
++    const double shrinkage = std::min(
++        {1.0, static_cast<double>(width) / natural.width, static_cast<double>(height) / natural.height}
++    );
++    const wlr_box card{
++        shown.x, shown.y - bar, static_cast<int>(std::lround(natural.width * shrinkage)),
++        static_cast<int>(std::lround(natural.height * shrinkage)) + bar
++    };
++    static_cast<void>(view.setFloatingFrame(card, true, &natural));
 +    followPointer(view);
 +    return true;
 +  }
@@ -572,8 +593,18 @@ index 0000000..15ac3bc
 +    return zone != nullptr ? zone->cursor.c_str() : nullptr;
 +  }
 +
++  void TileInput::modifiersChanged() {
++    if (m_grab && m_grab->dragging && !m_grab->cancelled) {
++      sendGrab("move");
++    }
++  }
++
 +  void TileInput::sendGrab(std::string_view kind) {
++    const uint32_t modifiers = m_server.keyboardModifiers();
 +    send(kind, {
++        {"shift", (modifiers & WLR_MODIFIER_SHIFT) != 0},
++        {"ctrl", (modifiers & WLR_MODIFIER_CTRL) != 0},
++        {"alt", (modifiers & WLR_MODIFIER_ALT) != 0},
 +        {"part", m_grab->part},
 +        {"name", m_grab->name},
 +        {"start_x", m_grab->startX},
@@ -595,10 +626,10 @@ index 0000000..15ac3bc
 +} // namespace umbriel
 diff --git a/src/input/tile_input.h b/src/input/tile_input.h
 new file mode 100644
-index 0000000..9a5b4be
+index 0000000..522b449
 --- /dev/null
 +++ b/src/input/tile_input.h
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,108 @@
 +#pragma once
 +
 +#include "server/event_pacer.h"
@@ -636,7 +667,7 @@ index 0000000..9a5b4be
 +    void setWindows(std::unordered_set<std::string> ids) { m_windows = std::move(ids); }
 +    void setZones(std::vector<Zone> zones) { m_zones = std::move(zones); }
 +    bool manages(const View* view) const;
-+    // Shrinks the dragged window to a card that follows the pointer until the drag ends. A dragged zone becomes a drag of
++    // Shrinks the dragged window to a card of at most this size that follows the pointer until the drag ends. A dragged zone becomes a drag of
 +    // the window.
 +    bool lift(View& view, int width, int height);
 +    // Keeps the card at the pointer while its size changes.
@@ -650,6 +681,8 @@ index 0000000..9a5b4be
 +    bool grabbing() const { return m_grab.has_value(); }
 +    // True while a grab owns the pointer.
 +    bool motion();
++    // Lets a running drag take on what the held modifier keys stand for.
++    void modifiersChanged();
 +    bool cancel();
 +    bool scroll(double notches, bool vertical, bool finger);
 +    bool pinchBegin(uint32_t fingers);
@@ -764,7 +797,7 @@ index 94c6adf..6579026 100644
      // Paced: these families can change on every pointer motion or layer commit, and each event is a full snapshot.
      void notifyWindowsChanged() { m_windowsPacer.schedule(); }
 diff --git a/src/server/ipc_commands.cpp b/src/server/ipc_commands.cpp
-index 529b4da..67004a4 100644
+index 529b4da..ccffd32 100644
 --- a/src/server/ipc_commands.cpp
 +++ b/src/server/ipc_commands.cpp
 @@ -1968,6 +1968,16 @@ namespace umbriel {
@@ -784,20 +817,22 @@ index 529b4da..67004a4 100644
        {"output-create", "<name> [mode]", "create a virtual output (optional mode, as 1920x1080@60)",
         IpcCommandGroup::Control, true, &IpcCommands::outputCreate, &printOutputName},
        {"output-destroy", "<name>", "destroy a virtual output", IpcCommandGroup::Control, true,
-@@ -1989,6 +1999,8 @@ namespace umbriel {
+@@ -1989,6 +1999,10 @@ namespace umbriel {
         &printWindows},
        {"focused-window", "", "print the focused window (app id and title)", IpcCommandGroup::Inspect, false,
         &IpcCommands::focusedWindow, &printWindowRow},
++      {"pointer-position", "", "show where the pointer is", IpcCommandGroup::Inspect, false,
++       &IpcCommands::pointerPosition, nullptr},
 +      {"window-grab", "", "show the window that the pointer moves or resizes", IpcCommandGroup::Inspect, false,
 +       &IpcCommands::windowGrab, nullptr},
        {"workspaces", "", "list workspaces and their layouts", IpcCommandGroup::Inspect, false, &IpcCommands::workspaces,
         &printWorkspaces},
        {"submap", "", "show the active keybind submap", IpcCommandGroup::Inspect, false, &IpcCommands::submap,
 diff --git a/src/server/ipc_commands.h b/src/server/ipc_commands.h
-index f100c1b..5ca1cdd 100644
+index f100c1b..235091f 100644
 --- a/src/server/ipc_commands.h
 +++ b/src/server/ipc_commands.h
-@@ -39,6 +39,18 @@ namespace umbriel {
+@@ -39,6 +39,20 @@ namespace umbriel {
      static nlohmann::json effects(Server& server, IpcArgs args);
      static nlohmann::json windows(Server& server, IpcArgs args);
      static nlohmann::json focusedWindow(Server& server, IpcArgs args);
@@ -811,6 +846,8 @@ index f100c1b..5ca1cdd 100644
 +    static nlohmann::json tileZones(Server& server, IpcArgs args);
 +    // Raises windows without focusing them, the last on top.
 +    static nlohmann::json windowRaise(Server& server, IpcArgs args);
++    // Where the pointer is in the layout of all outputs.
++    static nlohmann::json pointerPosition(Server& server, IpcArgs args);
 +    // The window that the pointer moves or resizes, or null.
 +    static nlohmann::json windowGrab(Server& server, IpcArgs args);
      static nlohmann::json workspaces(Server& server, IpcArgs args);
@@ -818,10 +855,10 @@ index f100c1b..5ca1cdd 100644
      static nlohmann::json xwaylandSettings(Server& server, IpcArgs args);
 diff --git a/src/server/ipc_window_geometry.cpp b/src/server/ipc_window_geometry.cpp
 new file mode 100644
-index 0000000..d294d4e
+index 0000000..fae03fc
 --- /dev/null
 +++ b/src/server/ipc_window_geometry.cpp
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,167 @@
 +#include "input/cursor.h"
 +#include "server/ipc_commands.h"
 +#include "server/server.h"
@@ -833,17 +870,20 @@ index 0000000..d294d4e
 +#include <nlohmann/json.hpp>
 +#include <optional>
 +#include <string>
++#include <string_view>
 +#include <vector>
 +
 +namespace umbriel {
 +
 +  namespace {
-+    constexpr size_t kWordsPerWindow = 5;
-+    constexpr const char* kUsage = "usage: window-set-geometry [--now] (<window-id> <x> <y> <width> <height>)...";
++    constexpr const char* kUsage = "usage: window-set-geometry [--now] [--scaled] (<window-id> <x> <y> <width> <height> "
++                                   "[<natural-width> <natural-height>])...";
 +
 +    struct GeometryRequest {
 +      View* view = nullptr;
 +      wlr_box frame{};
++      // The size that the window would have without being scaled.
++      wlr_box natural{};
 +    };
 +
 +    std::optional<int> parseCoordinate(const std::string& word) {
@@ -869,31 +909,38 @@ index 0000000..d294d4e
 +  } // namespace
 +
 +  nlohmann::json IpcCommands::windowSetGeometry(Server& server, IpcArgs args) {
-+    const bool animate = args.empty() || args.front() != "--now";
-+    if (!animate) {
-+      args = args.subspan(1);
-+    }
-+    if (args.empty() || args.size() % kWordsPerWindow != 0) {
++    const auto takeFlag = [&args](std::string_view flag) {
++      const bool given = !args.empty() && args.front() == flag;
++      args = args.subspan(given ? 1 : 0);
++      return given;
++    };
++    const bool animate = !takeFlag("--now");
++    const bool scaled = takeFlag("--scaled");
++    const size_t wordsPerWindow = scaled ? 7 : 5;
++    if (args.empty() || args.size() % wordsPerWindow != 0) {
 +      return nlohmann::json{{"err", kUsage}};
 +    }
 +    std::vector<GeometryRequest> requests;
-+    requests.reserve(args.size() / kWordsPerWindow);
-+    for (size_t start = 0; start < args.size(); start += kWordsPerWindow) {
++    requests.reserve(args.size() / wordsPerWindow);
++    for (size_t start = 0; start < args.size(); start += wordsPerWindow) {
 +      const auto x = parseCoordinate(args[start + 1]);
 +      const auto y = parseCoordinate(args[start + 2]);
 +      const auto width = parseCoordinate(args[start + 3]);
 +      const auto height = parseCoordinate(args[start + 4]);
-+      if (!x || !y || !width || !height || *width <= 0 || *height <= 0) {
++      const auto naturalWidth = scaled ? parseCoordinate(args[start + 5]) : width;
++      const auto naturalHeight = scaled ? parseCoordinate(args[start + 6]) : height;
++      if (!x || !y || !width || !height || !naturalWidth || !naturalHeight || *width <= 0 || *height <= 0) {
 +        return nlohmann::json{{"err", kUsage}};
 +      }
 +      requests.push_back({
 +          .view = mappedView(server, args[start]),
 +          .frame = {.x = *x, .y = *y, .width = *width, .height = *height},
++          .natural = {.width = *naturalWidth, .height = *naturalHeight},
 +      });
 +    }
 +    nlohmann::json frames = nlohmann::json::array();
-+    for (const auto& [view, frame] : requests) {
-+      const auto placed = view != nullptr ? view->setFloatingFrame(frame, animate) : std::nullopt;
++    for (const auto& [view, frame, natural] : requests) {
++      const auto placed = view != nullptr ? view->setFloatingFrame(frame, animate, &natural) : std::nullopt;
 +      if (!placed) {
 +        frames.push_back(nullptr);
 +        continue;
@@ -955,6 +1002,11 @@ index 0000000..d294d4e
 +    }
 +    View::raiseInOrder(views);
 +    return nlohmann::json{{"ok", views.size()}};
++  }
++
++  nlohmann::json IpcCommands::pointerPosition(Server& server, IpcArgs /*args*/) {
++    const wlr_cursor* cursor = server.cursor()->wlr();
++    return nlohmann::json{{"ok", {{"x", cursor->x}, {"y", cursor->y}}}};
 +  }
 +
 +  nlohmann::json IpcCommands::windowGrab(Server& server, IpcArgs /*args*/) {
@@ -1041,6 +1093,75 @@ index f347761..570b076 100644
      void handleReposition();
      void handleConfigure();
      void unconstrain();
+diff --git a/src/view/presentation.cpp b/src/view/presentation.cpp
+index 2d7d217..05550a3 100644
+--- a/src/view/presentation.cpp
++++ b/src/view/presentation.cpp
+@@ -189,6 +189,34 @@ namespace umbriel {
+     wlr_scene_rect_set_corner_radius(m_backdrop, 0);
+     wlr_scene_node_lower_to_bottom(&m_backdrop->node);
+     wlr_scene_node_set_enabled(&m_backdrop->node, false);
++    static constexpr std::array<float, 4> kBackingColor{0.05F, 0.04F, 0.035F, 0.94F};
++    for (wlr_scene_rect*& backing : m_backing) {
++      backing = wlr_scene_rect_create(parent, 0, 0, kBackingColor.data());
++      wlr_scene_node_lower_to_bottom(&backing->node);
++      wlr_scene_node_set_enabled(&backing->node, false);
++    }
++  }
++
++  void ViewPresentation::updateBacking(const wlr_box& box, const wlr_box& drawn) {
++    const int coveredWidth = std::min(box.width, drawn.width);
++    const int coveredHeight = std::min(box.height, drawn.height);
++    const std::array parts{
++        wlr_box{coveredWidth, 0, box.width - coveredWidth, box.height},
++        wlr_box{0, coveredHeight, coveredWidth, box.height - coveredHeight},
++    };
++    for (size_t index = 0; index < parts.size(); ++index) {
++      wlr_scene_rect* backing = m_backing[index];
++      if (backing == nullptr) {
++        continue;
++      }
++      const wlr_box& part = parts[index];
++      const bool visible = part.width > 0 && part.height > 0;
++      wlr_scene_node_set_enabled(&backing->node, visible);
++      if (visible) {
++        wlr_scene_node_set_position(&backing->node, part.x, part.y);
++        wlr_scene_rect_set_size(backing, part.width, part.height);
++      }
++    }
+   }
+ 
+   void ViewPresentation::setBackdropEnabled(bool enabled) {
+diff --git a/src/view/presentation.h b/src/view/presentation.h
+index b011994..03b4491 100644
+--- a/src/view/presentation.h
++++ b/src/view/presentation.h
+@@ -6,6 +6,7 @@ extern "C" {
+ #include <wlr/util/box.h>
+ }
+ 
++#include <array>
+ #include <cmath>
+ #include <cstdint>
+ #include <optional>
+@@ -87,6 +88,8 @@ namespace umbriel {
+     void reloadBackdropColor();
+     // Fade the backdrop with its window, so a fading fullscreen window reveals what is behind it.
+     void setBackdropAlpha(float alpha);
++    // Fills what a client that has not drawn its new size yet leaves of `box`. An empty box hides the backing.
++    void updateBacking(const wlr_box& box, const wlr_box& drawn);
+     // Offsets placing a client buffer that does not match its box: centered in a fullscreen output, negative for an
+     // oversized buffer, which crops it equally on both sides; centered in a tile when smaller than it.
+     int offsetX() const { return m_offsetX; }
+@@ -124,6 +127,8 @@ namespace umbriel {
+     std::optional<PixelAlignment> m_alignmentH;
+     bool m_alignmentHeld = false;
+     wlr_scene_rect* m_backdrop = nullptr;
++    // Beside and below the drawn content.
++    std::array<wlr_scene_rect*, 2> m_backing{};
+     float m_backdropAlpha = 1.0F;
+     int m_offsetX = 0;
+     int m_offsetY = 0;
 diff --git a/src/view/view.cpp b/src/view/view.cpp
 index 12f9ae4..6337615 100644
 --- a/src/view/view.cpp
@@ -1058,7 +1179,7 @@ index 12f9ae4..6337615 100644
    }
  
 diff --git a/src/view/view.h b/src/view/view.h
-index a8c4756..108bffe 100644
+index a8c4756..7f3fa97 100644
 --- a/src/view/view.h
 +++ b/src/view/view.h
 @@ -78,6 +78,9 @@ namespace umbriel {
@@ -1071,18 +1192,20 @@ index a8c4756..108bffe 100644
      wlr_surface* rootSurface() const;
      // Null when the client has not set one. X11 windows report their WM_CLASS class as the app id.
      const char* title() const;
-@@ -505,6 +508,10 @@ namespace umbriel {
+@@ -505,6 +508,12 @@ namespace umbriel {
      bool centerFloating();
      // Place the floating window at an anchored position in its output's usable area. False when not floating.
      bool moveFloatingTo(const WindowPosition& position);
 +    // Place the floating window so that it and its title bar fill `frame`, in layout coordinates and not clamped to the
-+    // usable area. A client whose size hints keep it smaller is centered. Returns the resulting frame, or nullopt when
-+    // not floating, attached, fullscreen or held by the pointer.
-+    std::optional<wlr_box> setFloatingFrame(const wlr_box& frame, bool animate = true);
++    // usable area. A client whose size hints keep it smaller is centered. Drawn smaller than the client is laid out if
++    // `naturalFrame`, of which only the size counts, is larger. Returns the resulting frame, or nullopt when not floating,
++    // attached, fullscreen or held by the pointer.
++    std::optional<wlr_box>
++    setFloatingFrame(const wlr_box& frame, bool animate = true, const wlr_box* naturalFrame = nullptr);
      // Shift the floating window by logical pixels, clamped to its output's usable area. False when not floating.
      bool moveFloatingBy(int deltaX, int deltaY);
      // Move the floating window to one edge of its output's usable area, inside the layout struts, gap and borders, and
-@@ -593,6 +600,7 @@ namespace umbriel {
+@@ -593,6 +602,7 @@ namespace umbriel {
      // dialog loses its link; null falls back to this view's own workspace.
      CloseSnapshotId captureSnapshot(bool held, bool withShadow, Workspace* resolvedWorkspace = nullptr);
      friend class Activation;
@@ -1090,7 +1213,7 @@ index a8c4756..108bffe 100644
      friend class Cursor;
      friend class ScratchpadManager;
      friend class Output;
-@@ -648,6 +656,10 @@ namespace umbriel {
+@@ -648,6 +658,10 @@ namespace umbriel {
      void syncXwaylandIcon();
      // An X11 length in layout units, rounded as the scene rounds the drawn surface.
      int xToLayoutLength(int length) const;
@@ -1101,16 +1224,19 @@ index a8c4756..108bffe 100644
      void handleXwaylandRequestConfigure(const wlr_xwayland_surface_configure_event* event);
      void handleXwaylandRequestActivate();
      void handleXwaylandSetHints();
-@@ -1132,6 +1144,7 @@ namespace umbriel {
+@@ -1132,6 +1146,10 @@ namespace umbriel {
        int height = 0;
      } m_xConfigured;
      double m_xScale = 1.0;
 +    double m_tileScale = 1.0;
++    bool m_framedTile = false;
++    // Whether the last frame changed the scale of the window and not the size of its client.
++    bool m_tileZooming = false;
      // Keep the requested offset even when an output edge constrains the tool.
      FloatingPoint m_xUtilityOffset;
      // The size the compositor wants an X11 window at (0 = the client's own), the counterpart of xdg's scheduled size.
 diff --git a/src/view/view_animation.cpp b/src/view/view_animation.cpp
-index dfc37a9..cb73b21 100644
+index dfc37a9..0a70fd3 100644
 --- a/src/view/view_animation.cpp
 +++ b/src/view/view_animation.cpp
 @@ -1281,6 +1281,7 @@ namespace umbriel {
@@ -1121,15 +1247,43 @@ index dfc37a9..cb73b21 100644
        if (Overview* overview = m_server->overview(); overview != nullptr && overview->active()) {
          overview->onViewPresentationChanged(this);
        }
+@@ -1661,6 +1662,7 @@ namespace umbriel {
+     syncCaptureClip();
+     trackPresentedSize(content.width, content.height);
+     if (!fullscreen && !m_tiled) {
++      m_presentation.updateBacking({}, content);
+       syncFloatingSurfaceClip();
+       applyCornerRadius();
+       updateBorderGeometry();
+@@ -1715,8 +1717,9 @@ namespace umbriel {
+     const bool layoutWaiting = m_layoutMotion && m_workspace != nullptr && m_workspace->layoutMotionWaiting();
+     const bool layoutResizing =
+         m_layoutMotion && m_workspace != nullptr && (layoutWaiting || m_workspace->layoutSizeAnimating());
++    const bool framedTile = m_framedTile && !m_tiled && !currentFullscreen();
+     const bool stretch =
+-        !committedSize && (m_presentation.animating() || layoutResizing || openingInsetActive() || sizeGrabActive());
++        !committedSize && (!framedTile || m_tileZooming) && (m_presentation.animating() || layoutResizing || openingInsetActive() || sizeGrabActive());
+     const wlr_box& geometry = geometryBox();
+     const uint32_t endEdges = edgeDragEndEdges(target);
+     // Stay inside the tile while geometry lags configure (Electron often stays wide).
+@@ -1759,6 +1762,8 @@ namespace umbriel {
+       // The scene clip crops 1:1. Position and scale the buffers before deriving their node-relative corner boxes.
+       applyPresentedCrop(content, surfaceClip);
+     }
++    const bool uncovered = framedTile && !stretch && (m_presentation.animating() || m_floating.pendingSize());
++    m_presentation.updateBacking(uncovered ? content : wlr_box{}, geometry);
+     applyCornerRadius();
+     updateBorderGeometry(content.width, content.height);
+     updateShadow();
 diff --git a/src/view/view_floating.cpp b/src/view/view_floating.cpp
-index 8b96134..b01aa98 100644
+index 8b96134..e1a0188 100644
 --- a/src/view/view_floating.cpp
 +++ b/src/view/view_floating.cpp
-@@ -275,6 +275,49 @@ namespace umbriel {
+@@ -275,6 +275,72 @@ namespace umbriel {
      return true;
    }
  
-+  std::optional<wlr_box> View::setFloatingFrame(const wlr_box& frame, bool animate) {
++  std::optional<wlr_box> View::setFloatingFrame(const wlr_box& frame, bool animate, const wlr_box* naturalFrame) {
 +    if (!m_mapped || m_tiled || attached() || scheduledFullscreen() || currentFullscreen() || sizeGrabActive()) {
 +      return std::nullopt;
 +    }
@@ -1143,25 +1297,48 @@ index 8b96134..b01aa98 100644
 +    constexpr int kReadableHeight = 320;
 +    const SizeHints client = m_toplevel != nullptr ? xdgSizeHints(m_toplevel) : x11SizeHints(m_xsurface->size_hints);
 +    const double pixelsPerUnit = m_toplevel != nullptr ? 1.0 : xwaylandRegion().scale;
-+    applyTileScale(std::max({
++    const wlr_box& natural = naturalFrame != nullptr ? *naturalFrame : frame;
++    const double naturalWidth = std::max(1, natural.width);
++    const double naturalHeight = std::max(1, natural.height - bar);
++    const double readableScale = std::max({
 +        1.0,
-+        std::max<double>(client.minWidth / pixelsPerUnit, kReadableWidth) / std::max(1, frame.width),
-+        std::max<double>(client.minHeight / pixelsPerUnit, kReadableHeight) / std::max(1, frame.height - bar),
++        std::max<double>(client.minWidth / pixelsPerUnit, kReadableWidth) / naturalWidth,
++        std::max<double>(client.minHeight / pixelsPerUnit, kReadableHeight) / naturalHeight,
++    });
++    const std::array formerClient = m_toplevel != nullptr
++        ? std::array{m_toplevel->scheduled.width, m_toplevel->scheduled.height}
++        : std::array{0, 0};
++    const double formerScale = m_tileScale;
++    applyTileScale(std::max({
++        readableScale,
++        naturalWidth * readableScale / std::max(1, frame.width),
++        naturalHeight * readableScale / std::max(1, frame.height - bar),
 +    }));
 +    const SizeHints hints = sizeHints();
-+    const int width = clampWidth(frame.width, hints);
-+    const int height = clampHeight(std::max(1, frame.height - bar), hints);
++    int width = clampWidth(fromTileLength(static_cast<int>(std::lround(naturalWidth * readableScale))), hints);
++    int height = clampHeight(fromTileLength(static_cast<int>(std::lround(naturalHeight * readableScale))), hints);
++    // Rounding at another scale is no reason to let the client draw everything again.
++    const bool sameClient = m_toplevel != nullptr
++        && !m_floating.pendingSize()
++        && std::abs(formerClient[0] - toTileLength(width)) <= std::ceil(m_tileScale)
++        && std::abs(formerClient[1] - toTileLength(height)) <= std::ceil(m_tileScale);
++    m_tileZooming =
++        sameClient && (m_tileZooming || m_tileScale != formerScale || !m_presentation.animating());
++    if (sameClient) {
++      width = fromTileLength(formerClient[0]);
++      height = fromTileLength(formerClient[1]);
++    }
++    m_framedTile = true;
 +    const FloatingPoint origin{
 +        .x = frame.x + (std::max(0, frame.width - width) / 2),
 +        .y = frame.y + bar + (std::max(0, frame.height - bar - height) / 2),
 +    };
-+    if (floatingSize() != std::array{width, height}) {
++    if (!sameClient && floatingSize() != std::array{width, height}) {
 +      requestFloatingSize(width, height);
-+      if (animate) {
-+        beginResizeAnimation(width, height);
-+      }
++      m_server->armBackgroundFrameTimer();
 +    }
 +    if (animate) {
++      beginResizeAnimation(width, height);
 +      animateTo(origin.x, origin.y);
 +    } else {
 +      m_presentation.setRegion(width, height);

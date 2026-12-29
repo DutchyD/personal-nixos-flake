@@ -237,6 +237,7 @@ theme = "Hearth"
 # Opens Hearth's launcher, or Noctalia's while Hearth is not running.
 "Mod" = "spawn hearth launcher-toggle || noctalia msg panel-toggle launcher"
 "Mod+S" = { action = "spawn hearth menu-toggle", repeat = false }
+"Mod+Ctrl+S" = { action = "spawn hearth config-toggle", repeat = false }
 "Mod+C" = { action = "spawn hearth tiling-center || umbriel msg column-center", repeat = false }
 "Mod+D" = { action = "spawn hearth quick-launcher-toggle || noctalia msg panel-toggle launcher", repeat = false }
 "Mod+V" = { action = "spawn hearth clipboard-toggle || noctalia msg panel-toggle clipboard", repeat = false }
