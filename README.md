@@ -9,7 +9,7 @@ NixOS and Home Manager configurations for several machines, built from one flake
 | `flake.nix` | Inputs, and the outputs: hosts, packages, shells, formatter and checks |
 | `lib/` | Host discovery and flake checks |
 | `shells/` | Shared development shells, loaded per project with direnv |
-| `packages/` | Packages of this flake: the Hearth shell and its cursor theme |
+| `packages/` | Packages of this flake: the Hearth shell, its cursor theme and the `update-system` command |
 | `hosts/<name>/` | One folder per machine: hardware, feature toggles and machine-specific settings. The folder name is the host name |
 | `modules/base/` | Settings every machine gets: boot, file systems, snapshots, nix, networking, locale, packages, user |
 | `modules/desktop/` | Desktop selection via `custom.desktop`, and the specialisations every host gets |
@@ -26,7 +26,11 @@ The flake path is preconfigured for nh, so commands run from anywhere.
 
 Use `boot` and reboot instead of `switch` when a change adds or removes the desktop or display manager, so the running session is not restarted underneath you.
 
-`nix flake update` updates the inputs. Run `nh os build` afterwards before switching.
+`update-system` updates everything and builds the result. Run `nh os switch` afterwards. It uses 4 threads; `update-system --cores 8` uses more.
+
+Umbriel comes from the `hearth` branch of [a fork](https://github.com/DutchyD/umbriel), which adds the commands and pointer events with which Hearth tiles windows. `update-system` moves that branch onto the latest Umbriel and pushes it once the whole system builds. It needs a checkout of the fork next to this one, on the branch `hearth`, with the original repository as the remote `upstream`. If anything fails, the fork and `flake.lock` stay as they were. If the branch conflicts with the latest Umbriel, resolve it as the command says and run it again; git remembers the resolution when `rerere.enabled` is set in the checkout.
+
+`nix flake update` alone updates the other inputs, but keeps Umbriel at the version the fork was last moved to.
 
 Old generations are cleaned weekly. The five newest, and anything from the last seven days, are always kept and stay selectable in the boot menu. The Nix store is deduplicated weekly.
 

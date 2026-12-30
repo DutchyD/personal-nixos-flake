@@ -18,9 +18,7 @@ let
   );
 
   umbrielOverlay = _: prev: {
-    umbriel = import ../packages/umbriel {
-      umbriel = umbriel.packages.${prev.stdenv.hostPlatform.system}.default;
-    };
+    umbriel = umbriel.packages.${prev.stdenv.hostPlatform.system}.default;
   };
 
   homeManagerWiring =

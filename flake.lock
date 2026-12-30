@@ -18,11 +18,11 @@
     "hearth": {
       "flake": false,
       "locked": {
-        "lastModified": 1798528088,
-        "narHash": "sha256-ZYHMnwOF33R858QCo7V3tHg8QPxEZTTEJNb6+hs8Uco=",
+        "lastModified": 1798533825,
+        "narHash": "sha256-MC0bTHigDs6fRz6JM50ocrkTD97QSpPdhUsiHYaGMT0=",
         "ref": "refs/heads/main",
-        "rev": "cb0096536402f99f6f2a684b0f6e64ad4bc916e9",
-        "revCount": 55,
+        "rev": "5207d210a5962a768fee1f7d01fc592d35775c89",
+        "revCount": 57,
         "type": "git",
         "url": "https://github.com/DutchyD/personal-app-shell"
       },
@@ -185,15 +185,16 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1798514456,
-        "narHash": "sha256-iGv6FTQjtlI0StzMaVuAkXYmRKKdfA9eueE6jO8Zi/A=",
-        "owner": "noctalia-dev",
+        "lastModified": 1798618204,
+        "narHash": "sha256-COEomZOdAIPeD+pTlp58ETf0nzOzoreSdN+d0NoWxa4=",
+        "owner": "DutchyD",
         "repo": "umbriel",
-        "rev": "ad6a09d403695306d3c50f23c6d13594e56ca3a5",
+        "rev": "7e2eb7e9c5536c63705010ed1e60e15305385f91",
         "type": "github"
       },
       "original": {
-        "owner": "noctalia-dev",
+        "owner": "DutchyD",
+        "ref": "hearth",
         "repo": "umbriel",
         "type": "github"
       }
@@ -206,11 +207,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798514015,
-        "narHash": "sha256-G1jFWLQMvDbr6v7wQfywu0IHrcuWoly7TX4cLG+YY1Q=",
+        "lastModified": 1798547955,
+        "narHash": "sha256-0xVgjP5OJ6mE8CM1t/zbGckuYBmR0y05r4EnKx+dhvg=",
         "owner": "noctalia-dev",
         "repo": "xdg-desktop-portal-umbriel",
-        "rev": "b9531575d394658b69f95fe3ba3c169c072f0b6a",
+        "rev": "f34260097559cbb477a18fcb10a2b787471a9c8b",
         "type": "github"
       },
       "original": {

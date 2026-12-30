@@ -48,6 +48,10 @@
     environment.systemPackages = [
       pkgs.kitty
       pkgs.ddcutil
+      (pkgs.callPackage ../../packages/update-system {
+        inherit (config.custom) flakePath;
+        forkPath = "${dirOf config.custom.flakePath}/umbriel";
+      })
       pkgs.kdePackages.kwallet
       pkgs.kdePackages.dolphin
       pkgs.kdePackages.kio-extras

@@ -13,7 +13,7 @@
       inputs.home-manager.follows = "home-manager";
     };
     umbriel = {
-      url = "github:noctalia-dev/umbriel";
+      url = "github:DutchyD/umbriel/hearth";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     luciole = {
